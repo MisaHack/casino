@@ -28,6 +28,7 @@
   html,body{
     margin:0;
     min-height:100vh;
+    min-width:0;
     background:
       radial-gradient(ellipse at 50% 0%, var(--walnut-mid) 0%, var(--walnut-shell) 55%, var(--walnut-dark) 100%);
     font-family:'Inter', sans-serif;
@@ -36,11 +37,13 @@
     align-items:center;
     justify-content:center;
     padding:32px 16px;
+    overflow-x:hidden;
   }
 
   .stage{
     width:100%;
     max-width:560px;
+    min-width:0;
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -71,6 +74,8 @@
   /* ---------- Machine row (cabinet + lever) ---------- */
   .machine-row{
     position:relative;
+    width:100%;
+    min-width:0;
   }
 
   /* ---------- Cabinet ---------- */
@@ -496,15 +501,9 @@
   }
 
   @media (max-width:520px){
-    .machine-row{ display:flex; flex-direction:column-reverse; align-items:center; }
-    .lever-mount{ position:static; margin-left:0; width:100%; flex-direction:row; height:36px; margin-bottom:6px; }
-    .lever{ width:190px; height:14px; }
-    .lever-track{ left:0; right:0; top:50%; bottom:auto; width:auto; height:8px; transform:translateY(-50%); }
-    .lever-arm{ left:20px; bottom:auto; top:50%; width:150px; height:30px; transform:translateY(-50%); transform-origin:left center; }
-    .lever-rod{ left:0; bottom:auto; top:50%; width:120px; height:8px; transform:translateY(-50%); }
-    .lever-knob{ left:112px; bottom:auto; top:50%; transform:translateY(-50%); }
-    .lever.pulled .lever-arm{ transform:translateY(-50%) rotateY(62deg); }
-    .lever-base{ display:none; }
+    html,body{ align-items:flex-start; padding:16px 12px 28px; }
+    .marquee{ margin-bottom:12px; }
+    .lever-mount{ display:none; }
     .reel-window{ height:78px; }
     .symbol-item{ height:78px; }
   }
