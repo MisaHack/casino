@@ -1,1225 +1,2257 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Gilded Reel — Slot Machine Demo</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Gilded Reel — Slot Machine Demo</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap");
 
-  :root{
-    --walnut-shell:#1E140D;
-    --walnut-dark:#100A06;
-    --walnut-mid:#2A1B12;
-    --walnut-light:#3A2618;
-    --emerald-felt:#0E3B2E;
-    --emerald-felt-light:#175040;
-    --brass:#C9A227;
-    --brass-light:#F0D879;
-    --brass-dark:#8A6C1C;
-    --ivory:#F3E9D2;
-    --burgundy:#7A1F2B;
-    --burgundy-light:#A6303F;
-    --ember:#E8A33D;
-  }
+      :root {
+        --walnut-shell: #1e140d;
+        --walnut-dark: #100a06;
+        --walnut-mid: #2a1b12;
+        --walnut-light: #3a2618;
+        --emerald-felt: #0e3b2e;
+        --emerald-felt-light: #175040;
+        --brass: #c9a227;
+        --brass-light: #f0d879;
+        --brass-dark: #8a6c1c;
+        --ivory: #f3e9d2;
+        --burgundy: #7a1f2b;
+        --burgundy-light: #a6303f;
+        --ember: #e8a33d;
+      }
 
-  *{ box-sizing:border-box; }
+      * {
+        box-sizing: border-box;
+      }
 
-  html,body{
-    margin:0;
-    min-height:100vh;
-    min-width:0;
-    background:
-      radial-gradient(ellipse at 50% 0%, var(--walnut-mid) 0%, var(--walnut-shell) 55%, var(--walnut-dark) 100%);
-    font-family:'Inter', sans-serif;
-    color:var(--ivory);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:32px 16px;
-    overflow-x:hidden;
-  }
+      html,
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-width: 0;
+        background: radial-gradient(
+          ellipse at 50% 0%,
+          var(--walnut-mid) 0%,
+          var(--walnut-shell) 55%,
+          var(--walnut-dark) 100%
+        );
+        font-family: "Inter", sans-serif;
+        color: var(--ivory);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+        overflow-x: hidden;
+      }
 
-  .stage{
-    width:100%;
-    max-width:560px;
-    min-width:0;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-  }
+      .stage {
+        width: 100%;
+        max-width: 560px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
 
-  /* ---------- Marquee ---------- */
-  .marquee{ text-align:center; margin-bottom:18px; }
-  .marquee h1{
-    font-family:'Abril Fatface', serif;
-    font-size:clamp(30px, 7vw, 44px);
-    margin:0;
-    letter-spacing:1px;
-    background:linear-gradient(180deg, var(--brass-light) 0%, var(--brass) 55%, var(--brass-dark) 100%);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    text-shadow:0 2px 0 rgba(0,0,0,.35);
-  }
-  .marquee .tagline{
-    margin:6px 0 0;
-    font-size:11px;
-    letter-spacing:3px;
-    text-transform:uppercase;
-    color:rgba(243,233,210,.55);
-    font-weight:600;
-  }
+      /* ---------- Marquee ---------- */
+      .marquee {
+        text-align: center;
+        margin-bottom: 18px;
+      }
+      .marquee h1 {
+        font-family: "Abril Fatface", serif;
+        font-size: clamp(30px, 7vw, 44px);
+        margin: 0;
+        letter-spacing: 1px;
+        background: linear-gradient(
+          180deg,
+          var(--brass-light) 0%,
+          var(--brass) 55%,
+          var(--brass-dark) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      }
+      .marquee .tagline {
+        margin: 6px 0 0;
+        font-size: 11px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: rgba(243, 233, 210, 0.55);
+        font-weight: 600;
+      }
 
-  /* ---------- Machine row (cabinet + lever) ---------- */
-  .machine-row{
-    position:relative;
-    width:100%;
-    min-width:0;
-  }
+      /* ---------- Machine row (cabinet + lever) ---------- */
+      .machine-row {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+      }
 
-  /* ---------- Cabinet ---------- */
-  .cabinet{
-    position:relative;
-    width:420px;
-    max-width:100%;
-    background:
-      repeating-linear-gradient(115deg, var(--walnut-mid) 0px, var(--walnut-light) 3px, var(--walnut-mid) 7px);
-    border-radius:16px;
-    padding:20px;
-    box-shadow:
-      0 18px 40px rgba(0,0,0,.55),
-      inset 0 0 0 2px rgba(0,0,0,.4),
-      inset 0 2px 0 rgba(255,255,255,.05);
-  }
+      /* ---------- Cabinet ---------- */
+      .cabinet {
+        position: relative;
+        width: 420px;
+        max-width: 100%;
+        background: repeating-linear-gradient(
+          115deg,
+          var(--walnut-mid) 0px,
+          var(--walnut-light) 3px,
+          var(--walnut-mid) 7px
+        );
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55),
+          inset 0 0 0 2px rgba(0, 0, 0, 0.4),
+          inset 0 2px 0 rgba(255, 255, 255, 0.05);
+      }
 
-  .rivet{
-    position:absolute;
-    width:12px; height:12px;
-    border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, var(--brass-light), var(--brass) 45%, var(--brass-dark) 100%);
-    box-shadow:0 1px 2px rgba(0,0,0,.6);
-  }
-  .rivet.tl{ top:10px; left:10px; }
-  .rivet.tr{ top:10px; right:10px; }
-  .rivet.bl{ bottom:10px; left:10px; }
-  .rivet.br{ bottom:10px; right:10px; }
+      .rivet {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          var(--brass-light),
+          var(--brass) 45%,
+          var(--brass-dark) 100%
+        );
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      }
+      .rivet.tl {
+        top: 10px;
+        left: 10px;
+      }
+      .rivet.tr {
+        top: 10px;
+        right: 10px;
+      }
+      .rivet.bl {
+        bottom: 10px;
+        left: 10px;
+      }
+      .rivet.br {
+        bottom: 10px;
+        right: 10px;
+      }
 
-  .sound-toggle{
-    position:absolute;
-    top:9px; right:32px;
-    width:22px; height:22px;
-    border-radius:50%;
-    border:1px solid var(--brass-dark);
-    background:linear-gradient(180deg, var(--walnut-light), var(--walnut-mid));
-    display:flex; align-items:center; justify-content:center;
-    cursor:pointer;
-    padding:0;
-    z-index:5;
-  }
-  .sound-toggle svg{ width:13px; height:13px; }
+      .sound-toggle {
+        position: absolute;
+        top: 9px;
+        right: 32px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1px solid var(--brass-dark);
+        background: linear-gradient(
+          180deg,
+          var(--walnut-light),
+          var(--walnut-mid)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        z-index: 5;
+      }
+      .sound-toggle svg {
+        width: 13px;
+        height: 13px;
+      }
 
-  /* ---------- Glass / reel panel ---------- */
-  .glass-panel{
-    position:relative;
-    display:flex;
-    gap:8px;
-    padding:14px;
-    border-radius:10px;
-    background:linear-gradient(180deg, var(--emerald-felt-light), var(--emerald-felt));
-    box-shadow:
-      inset 0 0 0 3px var(--brass-dark),
-      inset 0 0 0 5px rgba(0,0,0,.35),
-      inset 0 10px 24px rgba(0,0,0,.55);
-  }
+      /* ---------- Glass / reel panel ---------- */
+      .glass-panel {
+        position: relative;
+        display: flex;
+        gap: 8px;
+        padding: 14px;
+        border-radius: 10px;
+        background: linear-gradient(
+          180deg,
+          var(--emerald-felt-light),
+          var(--emerald-felt)
+        );
+        box-shadow: inset 0 0 0 3px var(--brass-dark),
+          inset 0 0 0 5px rgba(0, 0, 0, 0.35),
+          inset 0 10px 24px rgba(0, 0, 0, 0.55);
+      }
 
-  .reel-window{
-    position:relative;
-    flex:1;
-    height:110px;
-    overflow:hidden;
-    border-radius:6px;
-    background:linear-gradient(180deg, #08221a, #0c2f24 45%, #08221a);
-    box-shadow:inset 0 0 0 2px rgba(0,0,0,.5);
-  }
-  .reel-window.win-glow{
-    box-shadow:inset 0 0 0 2px var(--ember), 0 0 18px 2px var(--ember);
-    transition:box-shadow .25s ease;
-  }
-  .reel-window::before{
-    content:'';
-    position:absolute; inset:0;
-    background:linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 30%);
-    pointer-events:none;
-    z-index:2;
-  }
-  .reel-window::after{
-    content:'';
-    position:absolute; left:0; right:0; top:0; height:26px;
-    background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0));
-    pointer-events:none; z-index:2;
-  }
+      .reel-window {
+        position: relative;
+        flex: 1;
+        height: 110px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: linear-gradient(180deg, #08221a, #0c2f24 45%, #08221a);
+        box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5);
+      }
+      .reel-window.win-glow {
+        box-shadow: inset 0 0 0 2px var(--ember), 0 0 18px 2px var(--ember);
+        transition: box-shadow 0.25s ease;
+      }
+      .reel-window::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.1) 0%,
+          rgba(255, 255, 255, 0) 30%
+        );
+        pointer-events: none;
+        z-index: 2;
+      }
+      .reel-window::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 26px;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.55),
+          rgba(0, 0, 0, 0)
+        );
+        pointer-events: none;
+        z-index: 2;
+      }
 
-  .reel-strip{
-    position:absolute;
-    top:0; left:0; right:0;
-    will-change:transform;
-  }
-  .symbol-item{
-    height:110px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
+      .reel-strip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        will-change: transform;
+      }
+      .symbol-item {
+        height: 110px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-  .payline{
-    position:absolute;
-    left:10px; right:10px; top:50%;
-    height:2px;
-    transform:translateY(-1px);
-    background:linear-gradient(90deg, transparent, var(--brass) 15%, var(--brass) 85%, transparent);
-    opacity:.55;
-    z-index:3;
-    pointer-events:none;
-  }
+      .payline {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        top: 50%;
+        height: 2px;
+        transform: translateY(-1px);
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--brass) 15%,
+          var(--brass) 85%,
+          transparent
+        );
+        opacity: 0.55;
+        z-index: 3;
+        pointer-events: none;
+      }
 
-  /* ---------- Win banner ---------- */
-  .win-banner{
-    text-align:center;
-    min-height:30px;
-    margin-top:10px;
-    font-family:'Abril Fatface', serif;
-    font-size:20px;
-    letter-spacing:1px;
-    color:var(--ember);
-    opacity:0;
-    transform:translateY(-6px);
-    transition:opacity .25s ease, transform .25s ease;
-  }
-  .win-banner.show{ opacity:1; transform:translateY(0); }
-  .win-banner.jackpot{ color:var(--brass-light); text-shadow:0 0 12px rgba(240,216,121,.8); }
+      /* ---------- Win banner ---------- */
+      .win-banner {
+        text-align: center;
+        min-height: 30px;
+        margin-top: 10px;
+        font-family: "Abril Fatface", serif;
+        font-size: 20px;
+        letter-spacing: 1px;
+        color: var(--ember);
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .win-banner.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .win-banner.jackpot {
+        color: var(--brass-light);
+        text-shadow: 0 0 12px rgba(240, 216, 121, 0.8);
+      }
 
-  /* ---------- Free spins badge ---------- */
-  .freespins-badge{
-    text-align:center;
-    margin-top:10px;
-    font-family:'Space Mono', monospace;
-    font-size:12px;
-    font-weight:700;
-    letter-spacing:1.5px;
-    color:var(--walnut-dark);
-    background:linear-gradient(180deg, var(--brass-light), var(--brass));
-    border-radius:8px;
-    padding:7px 10px;
-    box-shadow:0 3px 10px rgba(0,0,0,.35);
-  }
+      /* ---------- Free spins badge ---------- */
+      .freespins-badge {
+        text-align: center;
+        margin-top: 10px;
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: var(--walnut-dark);
+        background: linear-gradient(180deg, var(--brass-light), var(--brass));
+        border-radius: 8px;
+        padding: 7px 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      }
 
-  /* ---------- Gamble panel ---------- */
-  .gamble-panel{
-    margin-top:10px;
-    padding:12px;
-    background:rgba(0,0,0,.28);
-    border:1px solid rgba(201,162,39,.4);
-    border-radius:10px;
-    text-align:center;
-  }
-  .gamble-prompt{
-    margin:0 0 10px;
-    font-size:12px;
-    line-height:1.4;
-    color:var(--ivory);
-  }
-  .gamble-actions, .gamble-cards{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-  }
-  .collect-btn, .gamble-btn, .card-btn{
-    font-family:'Inter', sans-serif;
-    font-weight:700;
-    font-size:12px;
-    letter-spacing:.5px;
-    padding:9px 14px;
-    border-radius:8px;
-    cursor:pointer;
-  }
-  .collect-btn{
-    background:linear-gradient(180deg, var(--brass-light), var(--brass));
-    color:var(--walnut-dark);
-    border:none;
-  }
-  .gamble-btn{
-    background:transparent;
-    color:var(--brass-light);
-    border:1px solid rgba(201,162,39,.5);
-  }
-  .card-btn{
-    border:1px solid rgba(0,0,0,.3);
-    font-weight:800;
-    letter-spacing:1px;
-  }
-  .card-btn.red{ background:var(--burgundy); color:var(--ivory); }
-  .card-btn.black{ background:#1a1a1a; color:var(--ivory); }
-  .card-btn:disabled{ opacity:.5; cursor:not-allowed; }
-  .gamble-card{
-    width:46px; height:62px;
-    border-radius:6px;
-    background:var(--ivory);
-    display:flex; align-items:center; justify-content:center;
-    font-size:22px; font-weight:800;
-    color:var(--walnut-dark);
-    box-shadow:0 3px 8px rgba(0,0,0,.4);
-  }
-  .gamble-card.red{ color:var(--burgundy); }
-  .gamble-card.black{ color:#1a1a1a; }
+      /* ---------- Gamble panel ---------- */
+      .gamble-panel {
+        margin-top: 10px;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(201, 162, 39, 0.4);
+        border-radius: 10px;
+        text-align: center;
+      }
+      .gamble-prompt {
+        margin: 0 0 10px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ivory);
+      }
+      .gamble-actions,
+      .gamble-cards {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .collect-btn,
+      .gamble-btn,
+      .card-btn {
+        font-family: "Inter", sans-serif;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        padding: 9px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .collect-btn {
+        background: linear-gradient(180deg, var(--brass-light), var(--brass));
+        color: var(--walnut-dark);
+        border: none;
+      }
+      .gamble-btn {
+        background: transparent;
+        color: var(--brass-light);
+        border: 1px solid rgba(201, 162, 39, 0.5);
+      }
+      .card-btn {
+        border: 1px solid rgba(0, 0, 0, 0.3);
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+      .card-btn.red {
+        background: var(--burgundy);
+        color: var(--ivory);
+      }
+      .card-btn.black {
+        background: #1a1a1a;
+        color: var(--ivory);
+      }
+      .card-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .gamble-card {
+        width: 46px;
+        height: 62px;
+        border-radius: 6px;
+        background: var(--ivory);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--walnut-dark);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+      }
+      .gamble-card.red {
+        color: var(--burgundy);
+      }
+      .gamble-card.black {
+        color: #1a1a1a;
+      }
 
-  /* ---------- Paytable ---------- */
-  .paytable{
-    display:flex;
-    flex-wrap:wrap;
-    gap:6px;
-    justify-content:center;
-    margin-top:12px;
-  }
-  .pay-chip{
-    display:flex;
-    align-items:center;
-    gap:4px;
-    background:rgba(0,0,0,.25);
-    border:1px solid rgba(201,162,39,.35);
-    border-radius:999px;
-    padding:3px 9px 3px 5px;
-  }
-  .pay-chip svg{ width:20px; height:20px; }
-  .pay-chip span{
-    font-family:'Space Mono', monospace;
-    font-size:11px;
-    color:var(--brass-light);
-  }
+      /* ---------- Paytable ---------- */
+      .paytable {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        margin-top: 12px;
+      }
+      .pay-chip {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(201, 162, 39, 0.35);
+        border-radius: 999px;
+        padding: 3px 9px 3px 5px;
+      }
+      .pay-chip svg {
+        width: 20px;
+        height: 20px;
+      }
+      .pay-chip span {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--brass-light);
+      }
 
-  /* ---------- Control bar ---------- */
-  .control-bar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    margin-top:16px;
-    padding:12px 14px;
-    background:var(--walnut-dark);
-    border-radius:10px;
-    box-shadow:inset 0 0 0 1px rgba(201,162,39,.25);
-  }
+      /* ---------- Control bar ---------- */
+      .control-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 12px 14px;
+        background: var(--walnut-dark);
+        border-radius: 10px;
+        box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.25);
+      }
 
-  .credits-block, .bet-block{ text-align:center; }
-  .label{
-    display:block;
-    font-size:10px;
-    letter-spacing:2px;
-    color:rgba(243,233,210,.5);
-    margin-bottom:4px;
-    font-weight:600;
-  }
-  .odometer{
-    font-family:'Space Mono', monospace;
-    font-size:20px;
-    font-weight:700;
-    color:var(--brass-light);
-    letter-spacing:2px;
-  }
+      .credits-block,
+      .bet-block {
+        text-align: center;
+      }
+      .label {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: rgba(243, 233, 210, 0.5);
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+      .odometer {
+        font-family: "Space Mono", monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--brass-light);
+        letter-spacing: 2px;
+      }
 
-  .bet-block{ display:flex; flex-direction:column; align-items:center; }
-  .bet-controls{ display:flex; align-items:center; gap:8px; }
-  .bet-btn{
-    width:24px; height:24px;
-    border-radius:50%;
-    border:1px solid var(--brass-dark);
-    background:linear-gradient(180deg, var(--walnut-light), var(--walnut-mid));
-    color:var(--brass-light);
-    font-size:15px;
-    line-height:1;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .bet-btn:disabled{ opacity:.35; cursor:not-allowed; }
-  .bet-value{
-    font-family:'Space Mono', monospace;
-    font-size:15px;
-    color:var(--ivory);
-    min-width:34px;
-    text-align:center;
-  }
+      .bet-block {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .bet-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .bet-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid var(--brass-dark);
+        background: linear-gradient(
+          180deg,
+          var(--walnut-light),
+          var(--walnut-mid)
+        );
+        color: var(--brass-light);
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .bet-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .bet-value {
+        font-family: "Space Mono", monospace;
+        font-size: 15px;
+        color: var(--ivory);
+        min-width: 34px;
+        text-align: center;
+      }
 
-  .spin-btn{
-    font-family:'Inter', sans-serif;
-    font-weight:800;
-    font-size:15px;
-    letter-spacing:2px;
-    color:var(--walnut-dark);
-    background:linear-gradient(180deg, var(--brass-light), var(--brass) 60%, var(--brass-dark));
-    border:none;
-    border-radius:10px;
-    padding:14px 22px;
-    cursor:pointer;
-    box-shadow:0 4px 0 var(--brass-dark), 0 6px 14px rgba(0,0,0,.4);
-    transition:transform .08s ease, box-shadow .08s ease;
-  }
-  .spin-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--brass-dark), 0 2px 6px rgba(0,0,0,.4); }
-  .spin-btn:disabled{
-    background:linear-gradient(180deg,#8a8272,#5f594c);
-    color:rgba(30,20,13,.6);
-    box-shadow:0 4px 0 #423d33;
-    cursor:not-allowed;
-  }
+      .spin-btn {
+        font-family: "Inter", sans-serif;
+        font-weight: 800;
+        font-size: 15px;
+        letter-spacing: 2px;
+        color: var(--walnut-dark);
+        background: linear-gradient(
+          180deg,
+          var(--brass-light),
+          var(--brass) 60%,
+          var(--brass-dark)
+        );
+        border: none;
+        border-radius: 10px;
+        padding: 14px 22px;
+        cursor: pointer;
+        box-shadow: 0 4px 0 var(--brass-dark), 0 6px 14px rgba(0, 0, 0, 0.4);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      .spin-btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 var(--brass-dark), 0 2px 6px rgba(0, 0, 0, 0.4);
+      }
+      .spin-btn:disabled {
+        background: linear-gradient(180deg, #8a8272, #5f594c);
+        color: rgba(30, 20, 13, 0.6);
+        box-shadow: 0 4px 0 #423d33;
+        cursor: not-allowed;
+      }
 
-  button:focus-visible, .lever:focus-visible{
-    outline:2px solid var(--ember);
-    outline-offset:2px;
-  }
+      button:focus-visible,
+      .lever:focus-visible {
+        outline: 2px solid var(--ember);
+        outline-offset: 2px;
+      }
 
-  .reload-btn{
-    display:block;
-    margin:12px auto 0;
-    font-family:'Inter', sans-serif;
-    font-weight:700;
-    font-size:12px;
-    letter-spacing:1px;
-    color:var(--ivory);
-    background:var(--burgundy);
-    border:1px solid var(--burgundy-light);
-    border-radius:8px;
-    padding:9px 16px;
-    cursor:pointer;
-  }
+      .reload-btn {
+        display: block;
+        margin: 12px auto 0;
+        font-family: "Inter", sans-serif;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: var(--ivory);
+        background: var(--burgundy);
+        border: 1px solid var(--burgundy-light);
+        border-radius: 8px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
 
-  /* ---------- Lever ---------- */
-  .lever-mount{
-    position:absolute;
-    left:100%;
-    top:0;
-    bottom:0;
-    margin-left:14px;
-    width:46px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-  }
-  .lever{
-    position:relative;
-    width:14px;
-    height:190px;
-    cursor:pointer;
-    background:none;
-    border:none;
-    padding:0;
-    perspective:460px;
-  }
-  .lever-track{
-    position:absolute;
-    left:50%; top:0; bottom:0;
-    width:8px;
-    transform:translateX(-50%);
-    background:linear-gradient(90deg, var(--walnut-dark), var(--walnut-light), var(--walnut-dark));
-    border-radius:6px;
-  }
-  .lever-arm{
-    position:absolute;
-    left:50%; bottom:20px;
-    width:30px; height:142px;
-    transform:translateX(-50%) rotateX(0deg);
-    transform-origin:bottom center;
-    transition:transform .55s cubic-bezier(.22,.9,.32,1);
-  }
-  .lever-rod{
-    position:absolute;
-    left:50%; bottom:0;
-    width:8px; height:120px;
-    transform:translateX(-50%);
-    background:linear-gradient(90deg, var(--brass-dark), var(--brass-light), var(--brass-dark));
-    border-radius:4px;
-  }
-  .lever-knob{
-    position:absolute;
-    left:50%; bottom:112px;
-    width:30px; height:30px;
-    transform:translateX(-50%);
-    border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, var(--burgundy-light), var(--burgundy) 60%, #4a0f18 100%);
-    box-shadow:0 3px 6px rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.3);
-    transition:box-shadow .55s ease;
-  }
-  .lever.pulled .lever-arm{
-    transform:translateX(-50%) rotateX(-62deg);
-  }
-  .lever.pulled .lever-knob{
-    box-shadow:0 14px 22px rgba(0,0,0,.55), 0 0 0 3px rgba(240,216,121,.25), inset 0 0 0 2px rgba(0,0,0,.3);
-  }
-  .lever-base{
-    width:26px; height:14px;
-    border-radius:4px;
-    background:linear-gradient(180deg, var(--brass), var(--brass-dark));
-    margin-top:-4px;
-  }
+      /* ---------- Lever ---------- */
+      .lever-mount {
+        position: absolute;
+        left: 100%;
+        top: 0;
+        bottom: 0;
+        margin-left: 14px;
+        width: 46px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .lever {
+        position: relative;
+        width: 14px;
+        height: 190px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        perspective: 460px;
+      }
+      .lever-track {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 8px;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          90deg,
+          var(--walnut-dark),
+          var(--walnut-light),
+          var(--walnut-dark)
+        );
+        border-radius: 6px;
+      }
+      .lever-arm {
+        position: absolute;
+        left: 50%;
+        bottom: 20px;
+        width: 30px;
+        height: 142px;
+        transform: translateX(-50%) rotateX(0deg);
+        transform-origin: bottom center;
+        transition: transform 0.55s cubic-bezier(0.22, 0.9, 0.32, 1);
+      }
+      .lever-rod {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 8px;
+        height: 120px;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          90deg,
+          var(--brass-dark),
+          var(--brass-light),
+          var(--brass-dark)
+        );
+        border-radius: 4px;
+      }
+      .lever-knob {
+        position: absolute;
+        left: 50%;
+        bottom: 112px;
+        width: 30px;
+        height: 30px;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          var(--burgundy-light),
+          var(--burgundy) 60%,
+          #4a0f18 100%
+        );
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5),
+          inset 0 0 0 2px rgba(0, 0, 0, 0.3);
+        transition: box-shadow 0.55s ease;
+      }
+      .lever.pulled .lever-arm {
+        transform: translateX(-50%) rotateX(-62deg);
+      }
+      .lever.pulled .lever-knob {
+        box-shadow: 0 14px 22px rgba(0, 0, 0, 0.55),
+          0 0 0 3px rgba(240, 216, 121, 0.25),
+          inset 0 0 0 2px rgba(0, 0, 0, 0.3);
+      }
+      .lever-base {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        background: linear-gradient(180deg, var(--brass), var(--brass-dark));
+        margin-top: -4px;
+      }
 
-  /* ---------- Footer ---------- */
-  .fine-print{
-    margin-top:18px;
-    max-width:420px;
-    text-align:center;
-    font-size:11px;
-    line-height:1.5;
-    color:rgba(243,233,210,.4);
-  }
+      /* ---------- Footer ---------- */
+      .fine-print {
+        margin-top: 18px;
+        max-width: 420px;
+        text-align: center;
+        font-size: 11px;
+        line-height: 1.5;
+        color: rgba(243, 233, 210, 0.4);
+      }
 
-  /* ---------- Jackpot flash ---------- */
-  .jackpot-flash::before{
-    content:'';
-    position:fixed; inset:0;
-    background:radial-gradient(circle, rgba(240,216,121,.35), transparent 65%);
-    animation:flashPulse .9s ease-out;
-    pointer-events:none;
-    z-index:50;
-  }
-  @keyframes flashPulse{
-    0%{ opacity:0; }
-    30%{ opacity:1; }
-    100%{ opacity:0; }
-  }
-  .spark{
-    position:fixed;
-    width:6px; height:6px;
-    border-radius:50%;
-    background:var(--brass-light);
-    z-index:51;
-    pointer-events:none;
-    animation:sparkFly 900ms ease-out forwards;
-  }
-  @keyframes sparkFly{
-    0%{ transform:translate(0,0) scale(1); opacity:1; }
-    100%{ transform:translate(var(--dx), var(--dy)) scale(.2); opacity:0; }
-  }
+      /* ---------- Jackpot flash ---------- */
+      .jackpot-flash::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          circle,
+          rgba(240, 216, 121, 0.35),
+          transparent 65%
+        );
+        animation: flashPulse 0.9s ease-out;
+        pointer-events: none;
+        z-index: 50;
+      }
+      @keyframes flashPulse {
+        0% {
+          opacity: 0;
+        }
+        30% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      .spark {
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--brass-light);
+        z-index: 51;
+        pointer-events: none;
+        animation: sparkFly 900ms ease-out forwards;
+      }
+      @keyframes sparkFly {
+        0% {
+          transform: translate(0, 0) scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--dx), var(--dy)) scale(0.2);
+          opacity: 0;
+        }
+      }
 
-  @media (max-width:520px){
-    html,body{ align-items:flex-start; padding:16px 12px 28px; }
-    .marquee{ margin-bottom:12px; }
-    .lever-mount{ display:none; }
-    .reel-window{ height:78px; }
-    .symbol-item{ height:78px; }
-  }
+      @media (max-width: 520px) {
+        html,
+        body {
+          align-items: flex-start;
+          padding: 16px 12px 28px;
+        }
+        .marquee {
+          margin-bottom: 12px;
+        }
+        .lever-mount {
+          display: none;
+        }
+        .reel-window {
+          height: 78px;
+        }
+        .symbol-item {
+          height: 78px;
+        }
+      }
 
-  @media (prefers-reduced-motion: reduce){
-    .reel-strip{ transition-duration:80ms !important; }
-    .lever-arm{ transition-duration:80ms !important; }
-    .jackpot-flash::before{ animation:none; }
-    .spark{ display:none; }
-  }
-</style>
-</head>
-<body>
+      /* ---------- Chip, the assistant ---------- */
+      .assistant-wrap {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 70;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      .assistant-figure {
+        position: relative;
+        width: 64px;
+        height: 80px;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        animation: assistantBob 2.6s ease-in-out infinite;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+      }
+      .assistant-minimize {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 1px solid var(--brass-dark);
+        background: var(--walnut-dark);
+        color: var(--brass-light);
+        font-size: 12px;
+        line-height: 1;
+        cursor: pointer;
+        opacity: 0.85;
+        z-index: 71;
+      }
+      .assistant-figure svg {
+        width: 100%;
+        height: 100%;
+      }
+      .assistant-figure:hover {
+        animation-play-state: paused;
+        transform: translateY(-6px);
+      }
+      .assistant-figure .pupil {
+        transition: transform 0.3s ease;
+      }
+      .assistant-figure.excited {
+        animation: assistantShake 0.5s ease-in-out 3;
+      }
 
-<div class="stage">
+      @keyframes assistantBob {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-7px) rotate(-2deg);
+        }
+      }
+      @keyframes assistantShake {
+        0%,
+        100% {
+          transform: translateX(0) rotate(0deg);
+        }
+        25% {
+          transform: translateX(-4px) rotate(-4deg);
+        }
+        75% {
+          transform: translateX(4px) rotate(4deg);
+        }
+      }
 
-  <div class="marquee">
-    <h1>The Gilded Reel</h1>
-    <p class="tagline">Miša Lihvarček · Casino</p>
-  </div>
+      .assistant-bubble {
+        position: relative;
+        max-width: 230px;
+        background: linear-gradient(180deg, var(--ivory), #e8dcc2);
+        color: var(--walnut-dark);
+        border: 2px solid var(--brass);
+        border-radius: 12px;
+        padding: 10px 24px 11px 12px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        transform: translateY(6px) scale(0.96);
+        transform-origin: bottom right;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        pointer-events: none;
+      }
+      .assistant-bubble.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+      }
+      .assistant-bubble::after {
+        content: "";
+        position: absolute;
+        bottom: -9px;
+        right: 22px;
+        width: 16px;
+        height: 16px;
+        background: #e8dcc2;
+        border-right: 2px solid var(--brass);
+        border-bottom: 2px solid var(--brass);
+        transform: rotate(45deg);
+      }
+      .assistant-bubble p {
+        margin: 0;
+        font-weight: 600;
+      }
+      .bubble-close {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        width: 16px;
+        height: 16px;
+        border: none;
+        background: none;
+        color: rgba(30, 20, 13, 0.5);
+        font-size: 14px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+      }
+      .bubble-close:hover {
+        color: var(--walnut-dark);
+      }
 
-  <div class="machine-row">
+      .assistant-tab {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 70;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--brass-dark);
+        background: linear-gradient(180deg, var(--brass-light), var(--brass));
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      }
 
-    <div class="cabinet">
-      <div class="rivet tl"></div>
-      <div class="rivet tr"></div>
-      <div class="rivet bl"></div>
-      <div class="rivet br"></div>
+      @media (max-width: 520px) {
+        .assistant-wrap {
+          right: 10px;
+          bottom: 10px;
+        }
+        .assistant-figure {
+          width: 52px;
+          height: 64px;
+        }
+        .assistant-bubble {
+          max-width: 180px;
+          font-size: 11.5px;
+        }
+        .assistant-tab {
+          right: 10px;
+          bottom: 10px;
+          width: 38px;
+          height: 38px;
+        }
+      }
 
-      <button class="sound-toggle" id="soundToggle" aria-label="Mute sound" title="Mute sound">
-        <svg id="soundIcon" viewBox="0 0 24 24" fill="none">
-          <path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/>
-          <path d="M16 8a5 5 0 010 8" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none"/>
-          <path d="M18.5 5.5a9 9 0 010 13" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>
+      @media (prefers-reduced-motion: reduce) {
+        .reel-strip {
+          transition-duration: 80ms !important;
+        }
+        .lever-arm {
+          transition-duration: 80ms !important;
+        }
+        .jackpot-flash::before {
+          animation: none;
+        }
+        .spark {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="marquee">
+        <h1>The Gilded Reel</h1>
+        <p class="tagline">Miša Lihvarček · Casino</p>
+      </div>
+
+      <div class="machine-row">
+        <div class="cabinet">
+          <div class="rivet tl"></div>
+          <div class="rivet tr"></div>
+          <div class="rivet bl"></div>
+          <div class="rivet br"></div>
+
+          <button
+            class="sound-toggle"
+            id="soundToggle"
+            aria-label="Mute sound"
+            title="Mute sound"
+          >
+            <svg id="soundIcon" viewBox="0 0 24 24" fill="none">
+              <path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879" />
+              <path
+                d="M16 8a5 5 0 010 8"
+                stroke="#F0D879"
+                stroke-width="2"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                d="M18.5 5.5a9 9 0 010 13"
+                stroke="#F0D879"
+                stroke-width="2"
+                stroke-linecap="round"
+                fill="none"
+                opacity=".6"
+              />
+            </svg>
+          </button>
+
+          <div class="glass-panel">
+            <div class="reel-window" id="window1">
+              <div class="reel-strip" id="strip1"></div>
+            </div>
+            <div class="reel-window" id="window2">
+              <div class="reel-strip" id="strip2"></div>
+            </div>
+            <div class="reel-window" id="window3">
+              <div class="reel-strip" id="strip3"></div>
+            </div>
+            <div class="payline"></div>
+          </div>
+
+          <div class="win-banner" id="winBanner" aria-live="polite"></div>
+
+          <div class="freespins-badge" id="freeSpinsBadge" hidden></div>
+
+          <div class="gamble-panel" id="gamblePanel" hidden>
+            <p class="gamble-prompt" id="gamblePrompt"></p>
+            <div class="gamble-actions" id="gambleActions">
+              <button class="collect-btn" id="collectBtn">Collect</button>
+              <button class="gamble-btn" id="gambleBtn">Gamble ×2</button>
+            </div>
+            <div class="gamble-cards" id="gambleCards" hidden>
+              <button class="card-btn red" id="pickRed">RED</button>
+              <div class="gamble-card" id="gambleCard">?</div>
+              <button class="card-btn black" id="pickBlack">BLACK</button>
+            </div>
+          </div>
+
+          <div class="paytable" id="paytable"></div>
+
+          <div class="control-bar">
+            <div class="credits-block">
+              <span class="label">CHIPS</span>
+              <span class="odometer" id="creditsDisplay">02000</span>
+            </div>
+            <div class="bet-block">
+              <span class="label">BET</span>
+              <div class="bet-controls">
+                <button class="bet-btn" id="betMinus" aria-label="Decrease bet">
+                  −
+                </button>
+                <span class="bet-value" id="betValue">25</span>
+                <button class="bet-btn" id="betPlus" aria-label="Increase bet">
+                  +
+                </button>
+              </div>
+            </div>
+            <button class="spin-btn" id="spinBtn">SPIN</button>
+          </div>
+
+          <button class="reload-btn" id="reloadBtn" hidden>Reload Chips</button>
+        </div>
+
+        <div class="lever-mount">
+          <button class="lever" id="lever" aria-label="Pull lever to spin">
+            <div class="lever-track"></div>
+            <div class="lever-arm" id="leverArm">
+              <div class="lever-rod"></div>
+              <div class="lever-knob"></div>
+            </div>
+          </button>
+          <div class="lever-base"></div>
+        </div>
+      </div>
+
+      <p class="fine-print">
+        Any two 🍒 pays ×1 · Any two 7 (no wild) pays ×5 · WILD substitutes for
+        everything but SCATTER.<br />Designed to mirror real reel-slot math:
+        ~94.5% theoretical return, jackpot odds ≈ 1 in 1,638 spins.<br />This is
+        a demo. No real currency is used, wagered, or won — chips are for
+        entertainment and reset any time.
+      </p>
+    </div>
+
+    <div class="assistant-wrap" id="assistantWrap">
+      <div class="assistant-bubble" id="assistantBubble">
+        <button class="bubble-close" id="bubbleClose" aria-label="Dismiss Chip">
+          ×
+        </button>
+        <p id="bubbleText"></p>
+      </div>
+      <button
+        class="assistant-figure"
+        id="assistantFigure"
+        aria-label="Chip, your casino assistant"
+      >
+        <svg viewBox="0 0 100 130" id="assistantSvg">
+          <ellipse cx="50" cy="118" rx="22" ry="6" fill="rgba(0,0,0,.35)" />
+          <path
+            d="M62 10 A16 16 0 0 1 62 42 L62 92 A13 13 0 0 1 36 92 L36 34"
+            fill="none"
+            stroke="#8A6C1C"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <path
+            d="M62 10 A16 16 0 0 1 62 42 L62 92 A13 13 0 0 1 36 92 L36 34"
+            fill="none"
+            stroke="#F0D879"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <g id="assistantBrow">
+            <path
+              d="M32 44 q7 -7 14 -1"
+              stroke="#3A2618"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <path
+              d="M56 44 q7 -7 14 -1"
+              stroke="#3A2618"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </g>
+          <g id="eyeL">
+            <circle cx="40" cy="54" r="9" fill="#F3E9D2" />
+            <circle
+              cx="40"
+              cy="54"
+              r="8.5"
+              fill="none"
+              stroke="#3A2618"
+              stroke-width="1"
+            />
+            <circle class="pupil" cx="40" cy="54" r="4" fill="#1E140D" />
+            <circle cx="42" cy="52" r="1.3" fill="#fff" />
+          </g>
+          <g id="eyeR">
+            <circle cx="66" cy="54" r="9" fill="#F3E9D2" />
+            <circle
+              cx="66"
+              cy="54"
+              r="8.5"
+              fill="none"
+              stroke="#3A2618"
+              stroke-width="1"
+            />
+            <circle class="pupil" cx="66" cy="54" r="4" fill="#1E140D" />
+            <circle cx="68" cy="52" r="1.3" fill="#fff" />
+          </g>
+          <path
+            d="M46 68 q7 5 14 0"
+            stroke="#3A2618"
+            stroke-width="2.5"
+            fill="none"
+            stroke-linecap="round"
+          />
         </svg>
       </button>
-
-      <div class="glass-panel">
-        <div class="reel-window" id="window1"><div class="reel-strip" id="strip1"></div></div>
-        <div class="reel-window" id="window2"><div class="reel-strip" id="strip2"></div></div>
-        <div class="reel-window" id="window3"><div class="reel-strip" id="strip3"></div></div>
-        <div class="payline"></div>
-      </div>
-
-      <div class="win-banner" id="winBanner" aria-live="polite"></div>
-
-      <div class="freespins-badge" id="freeSpinsBadge" hidden></div>
-
-      <div class="gamble-panel" id="gamblePanel" hidden>
-        <p class="gamble-prompt" id="gamblePrompt"></p>
-        <div class="gamble-actions" id="gambleActions">
-          <button class="collect-btn" id="collectBtn">Collect</button>
-          <button class="gamble-btn" id="gambleBtn">Gamble ×2</button>
-        </div>
-        <div class="gamble-cards" id="gambleCards" hidden>
-          <button class="card-btn red" id="pickRed">RED</button>
-          <div class="gamble-card" id="gambleCard">?</div>
-          <button class="card-btn black" id="pickBlack">BLACK</button>
-        </div>
-      </div>
-
-      <div class="paytable" id="paytable"></div>
-
-      <div class="control-bar">
-        <div class="credits-block">
-          <span class="label">CHIPS</span>
-          <span class="odometer" id="creditsDisplay">02000</span>
-        </div>
-        <div class="bet-block">
-          <span class="label">BET</span>
-          <div class="bet-controls">
-            <button class="bet-btn" id="betMinus" aria-label="Decrease bet">−</button>
-            <span class="bet-value" id="betValue">25</span>
-            <button class="bet-btn" id="betPlus" aria-label="Increase bet">+</button>
-          </div>
-        </div>
-        <button class="spin-btn" id="spinBtn">SPIN</button>
-      </div>
-
-      <button class="reload-btn" id="reloadBtn" hidden>Reload Chips</button>
-    </div>
-
-    <div class="lever-mount">
-      <button class="lever" id="lever" aria-label="Pull lever to spin">
-        <div class="lever-track"></div>
-        <div class="lever-arm" id="leverArm">
-          <div class="lever-rod"></div>
-          <div class="lever-knob"></div>
-        </div>
+      <button
+        class="assistant-minimize"
+        id="assistantMinimize"
+        aria-label="Hide Chip"
+      >
+        ×
       </button>
-      <div class="lever-base"></div>
     </div>
+    <button
+      class="assistant-tab"
+      id="assistantTab"
+      hidden
+      aria-label="Bring Chip back"
+    >
+      💬
+    </button>
 
-  </div>
+    <script>
+      (function () {
+        // Per-reel weighted "virtual reels" — classic PAR-sheet style: each reel has
+        // its own distribution (32 stops), with the top symbols made rarer reel by
+        // reel so the jackpot is genuinely controlled, the way real machines do it.
+        const REEL_WEIGHTS = [
+          {
+            cherry: 8,
+            bell: 6,
+            bar: 5,
+            diamond: 4,
+            horseshoe: 3,
+            seven: 2,
+            star: 2,
+            bonus: 2,
+          },
+          {
+            cherry: 9,
+            bell: 6,
+            bar: 5,
+            diamond: 4,
+            horseshoe: 3,
+            seven: 1,
+            star: 2,
+            bonus: 2,
+          },
+          {
+            cherry: 10,
+            bell: 7,
+            bar: 5,
+            diamond: 4,
+            horseshoe: 2,
+            seven: 1,
+            star: 1,
+            bonus: 2,
+          },
+        ];
+        const REEL_TOTAL = 32;
+        const ALL_SYMBOLS = [
+          "cherry",
+          "bell",
+          "bar",
+          "diamond",
+          "horseshoe",
+          "seven",
+          "star",
+          "bonus",
+        ];
 
-  <p class="fine-print">Any two 🍒 pays ×1 · Any two 7 (no wild) pays ×5 · WILD substitutes for everything but SCATTER.<br>Designed to mirror real reel-slot math: ~94.5% theoretical return, jackpot odds ≈ 1 in 1,638 spins.<br>This is a demo. No real currency is used, wagered, or won — chips are for entertainment and reset any time.</p>
+        // Paytable tuned (by exact enumeration of all 512 outcomes) to a ~94.5%
+        // theoretical return — in line with real-world reel slot machines.
+        const PAY = {
+          cherry: 3,
+          bell: 7,
+          bar: 13,
+          diamond: 25,
+          horseshoe: 50,
+          seven: 150,
+        };
+        const SUPER_WILD_PAY = 350; // three WILDs
+        const TWO_SEVEN_PAY = 5; // two 7s, no wild involved
+        const TWO_CHERRY_PAY = 1; // classic "any two cherries" consolation
+        const FREE_SPINS_2 = 5;
+        const FREE_SPINS_3 = 12;
+        const FREE_SPINS_3_MULT = 2;
 
-</div>
+        const BET_LEVELS = [10, 25, 50, 100, 250];
 
-<script>
-(function(){
-  // Per-reel weighted "virtual reels" — classic PAR-sheet style: each reel has
-  // its own distribution (32 stops), with the top symbols made rarer reel by
-  // reel so the jackpot is genuinely controlled, the way real machines do it.
-  const REEL_WEIGHTS = [
-    { cherry:8,  bell:6, bar:5, diamond:4, horseshoe:3, seven:2, star:2, bonus:2 },
-    { cherry:9,  bell:6, bar:5, diamond:4, horseshoe:3, seven:1, star:2, bonus:2 },
-    { cherry:10, bell:7, bar:5, diamond:4, horseshoe:2, seven:1, star:1, bonus:2 },
-  ];
-  const REEL_TOTAL = 32;
-  const ALL_SYMBOLS = ['cherry','bell','bar','diamond','horseshoe','seven','star','bonus'];
+        let credits = 2000;
+        let betIndex = 1;
+        let spinning = false; // reels are physically animating
+        let busy = false; // machine can't accept a new spin at all
+        let pendingWin = 0; // win amount awaiting Collect / Gamble
+        let freeSpins = { remaining: 0, multiplier: 1, active: false };
 
-  // Paytable tuned (by exact enumeration of all 512 outcomes) to a ~94.5%
-  // theoretical return — in line with real-world reel slot machines.
-  const PAY = { cherry:3, bell:7, bar:13, diamond:25, horseshoe:50, seven:150 };
-  const SUPER_WILD_PAY = 350;   // three WILDs
-  const TWO_SEVEN_PAY = 5;      // two 7s, no wild involved
-  const TWO_CHERRY_PAY = 1;     // classic "any two cherries" consolation
-  const FREE_SPINS_2 = 5;
-  const FREE_SPINS_3 = 12;
-  const FREE_SPINS_3_MULT = 2;
+        // =========================================================
+        // Chip — the assistant. Comments on moves and machine state.
+        // =========================================================
+        const CHIP_LINES = {
+          greet: [
+            "Hi there! I'm Chip — I'll be right here cheering you on.",
+            "Chip's the name, chips are the game. Pull that lever whenever you're ready!",
+            "Welcome to The Gilded Reel! Let me know if you want a tip.",
+          ],
+          spinStart: [
+            "Here we go!",
+            "Spinning the reels of destiny...",
+            "Fingers crossed!",
+            "Round and round we go!",
+            "Let's see what fate has in store.",
+          ],
+          winSmall: [
+            "Nice! A little win never hurt anybody.",
+            "Ka-ching! Chips coming your way.",
+            "There we go — steady does it.",
+            "That'll buy you another spin.",
+          ],
+          winBig: [
+            "Ooh, now we're talking!",
+            "Look at those chips stack up!",
+            "That's the good stuff right there.",
+          ],
+          jackpot: [
+            "JACKPOT?! I did NOT see that coming!",
+            "Okay, WOW. Save some luck for the rest of us.",
+            "That's the big one! Incredible!",
+            "I think I need to sit down.",
+          ],
+          superWild: [
+            "Three WILDs?! That's basically illegal.",
+            "The reels have chosen you as their champion.",
+            "I've got chills. Actual chills.",
+          ],
+          bonus: [
+            "Ooh, bonus round! This is exciting.",
+            "Free spins incoming — my favorite part.",
+            "Here comes the good stuff!",
+          ],
+          megaBonus: [
+            "Twelve free spins?! Buckle up.",
+            "This is the biggest bonus I've seen all day.",
+            "A double multiplier too — don't waste it!",
+          ],
+          retrigger: [
+            "Wait, MORE free spins? Greedy. I love it.",
+            "The bonus round just leveled up.",
+            "It just keeps going!",
+          ],
+          noWin: [
+            "So close! ...okay not really, but close-ish.",
+            "Ah well. The reels give and the reels take.",
+            "That one's for the house, I'm afraid.",
+            "No luck this time — shake it off.",
+          ],
+          lowChips: [
+            "Getting a little light in the chip tray...",
+            "Might want to keep an eye on that balance.",
+            "Running low! No shame in reloading.",
+          ],
+          reload: [
+            "Fresh stack! Let's turn it around.",
+            "Back in business!",
+            "A clean slate. Use it wisely — or don't, I'm not your boss.",
+          ],
+          betMax: [
+            "Ooh, high roller mode. I like your confidence.",
+            "Going big! I respect it.",
+          ],
+          betMin: [
+            "Playing it safe — smart, honestly.",
+            "Slow and steady. I approve.",
+          ],
+          gambleOffered: [
+            "Ooh, feeling lucky? The gamble's right there if you dare.",
+            "Double or nothing... no pressure.",
+          ],
+          gambleWin: [
+            "YES! Nerves of steel, that one.",
+            "Doubled up! Beautiful.",
+          ],
+          gambleLose: [
+            "Ouch. Well, you knew the risk.",
+            "That's the gamble for you — win some, lose some.",
+          ],
+          idle: [
+            "Whenever you're ready, that lever isn't going to pull itself.",
+            "Just so you know, I'm still here. Being helpful. Probably.",
+            "Fun fact: this machine's built to pay back about 94.5% over time.",
+            "Take your time — I've got nowhere to be.",
+          ],
+          poke: [
+            "Poke me all you want, I don't mind.",
+            "I used to help with documents. Now I help you lose chips responsibly.",
+            "Between you and me, the horseshoe symbol is underrated.",
+            "Some say I'm inspired by a certain 90s office assistant. I couldn't possibly comment.",
+            "The first slot machine was invented in 1895, you know.",
+          ],
+        };
 
-  const BET_LEVELS = [10, 25, 50, 100, 250];
+        const assistantWrap = document.getElementById("assistantWrap");
+        const assistantBubble = document.getElementById("assistantBubble");
+        const bubbleText = document.getElementById("bubbleText");
+        const bubbleClose = document.getElementById("bubbleClose");
+        const assistantFigure = document.getElementById("assistantFigure");
+        const assistantTab = document.getElementById("assistantTab");
+        const eyeL = document.querySelector("#eyeL .pupil");
+        const eyeR = document.querySelector("#eyeR .pupil");
 
-  let credits = 2000;
-  let betIndex = 1;
-  let spinning = false;          // reels are physically animating
-  let busy = false;              // machine can't accept a new spin at all
-  let pendingWin = 0;            // win amount awaiting Collect / Gamble
-  let freeSpins = { remaining:0, multiplier:1, active:false };
+        let chipEnabled = true;
+        let chipHideTimer = null;
+        let chipLowChipsWarned = false;
 
-  // =========================================================
-  // Sound engine — everything synthesized live via Web Audio,
-  // so there are no external audio files to load or license.
-  // =========================================================
-  let soundEnabled = true;
-  let audioCtx = null;
-  function ensureAudioCtx(){
-    if(!audioCtx){
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if(!Ctx) return null;
-      audioCtx = new Ctx();
-    }
-    if(audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
+        function chipShow(text, mood) {
+          if (!chipEnabled) return;
+          bubbleText.textContent = text;
+          assistantBubble.classList.add("show");
+          if (mood === "excited") {
+            assistantFigure.classList.remove("excited");
+            void assistantFigure.offsetWidth; // restart animation
+            assistantFigure.classList.add("excited");
+          }
+          clearTimeout(chipHideTimer);
+          chipHideTimer = setTimeout(
+            () => assistantBubble.classList.remove("show"),
+            5500,
+          );
+        }
 
-  function tone({freq=440, freqEnd=null, type='sine', duration=0.15, gain=0.2, delay=0}){
-    if(!soundEnabled) return;
-    const ctx = ensureAudioCtx();
-    if(!ctx) return;
-    const t0 = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(Math.max(freq,1), t0);
-    if(freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd,1), t0+duration);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(gain, t0+Math.min(0.012,duration*0.2));
-    g.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t0); osc.stop(t0+duration+0.02);
-  }
+        function chipSay(category, mood) {
+          const lines = CHIP_LINES[category];
+          if (!lines || !lines.length) return;
+          chipShow(lines[Math.floor(Math.random() * lines.length)], mood);
+        }
 
-  function noiseBurst({duration=0.09, gain=0.25, filterFreq=1000, filterQ=1.2, delay=0}){
-    if(!soundEnabled) return;
-    const ctx = ensureAudioCtx();
-    if(!ctx) return;
-    const t0 = ctx.currentTime + delay;
-    const n = Math.max(1, Math.floor(ctx.sampleRate*duration));
-    const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
-    const d = buffer.getChannelData(0);
-    for(let i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1 - i/n);
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    const filt = ctx.createBiquadFilter();
-    filt.type = 'bandpass'; filt.frequency.value = filterFreq; filt.Q.value = filterQ;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(gain, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
-    src.connect(filt); filt.connect(g); g.connect(ctx.destination);
-    src.start(t0);
-  }
+        const assistantMinimize = document.getElementById("assistantMinimize");
+        assistantMinimize.addEventListener("click", (e) => {
+          e.stopPropagation();
+          sfxClick();
+          chipEnabled = false;
+          assistantWrap.style.display = "none";
+          assistantTab.hidden = false;
+        });
+        assistantTab.addEventListener("click", () => {
+          sfxClick();
+          chipEnabled = true;
+          assistantTab.hidden = true;
+          assistantWrap.style.display = "";
+          chipSay("greet");
+        });
 
-  // continuous motor "whir" while the reels spin
-  let whirSrc = null, whirGain = null;
-  function startWhir(){
-    if(!soundEnabled){ return; }
-    const ctx = ensureAudioCtx();
-    if(!ctx) return;
-    stopWhir();
-    const n = ctx.sampleRate * 2;
-    const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
-    const d = buffer.getChannelData(0);
-    for(let i=0;i<n;i++) d[i] = Math.random()*2-1;
-    const src = ctx.createBufferSource();
-    src.buffer = buffer; src.loop = true;
-    const filt = ctx.createBiquadFilter();
-    filt.type = 'bandpass'; filt.frequency.value = 480; filt.Q.value = 0.7;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime+0.15);
-    src.connect(filt); filt.connect(g); g.connect(ctx.destination);
-    src.start();
-    whirSrc = src; whirGain = g;
-  }
-  function stopWhir(){
-    if(!whirSrc) return;
-    try{
-      const ctx = ensureAudioCtx();
-      const s = whirSrc, g = whirGain;
-      if(ctx && g) g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.2);
-      setTimeout(()=>{ try{ s.stop(); }catch(e){} }, 260);
-    }catch(e){}
-    whirSrc = null; whirGain = null;
-  }
+        bubbleClose.addEventListener("click", () => {
+          assistantBubble.classList.remove("show");
+        });
 
-  function sfxClick(){ tone({freq:720, type:'square', duration:0.045, gain:0.12}); }
-  function sfxLeverPull(){
-    noiseBurst({duration:0.12, gain:0.3, filterFreq:400, filterQ:0.8});
-    tone({freq:150, type:'triangle', duration:0.18, gain:0.22, delay:0.02});
-  }
-  function sfxReelStop(index){
-    const pitch = [720, 640, 560][index] || 620;
-    noiseBurst({duration:0.09, gain:0.28, filterFreq:pitch, filterQ:2.4});
-    tone({freq:pitch*0.35, type:'triangle', duration:0.07, gain:0.15});
-  }
-  function sfxWin(){
-    [523.25,659.25,783.99].forEach((f,i)=> tone({freq:f, type:'triangle', duration:0.22, gain:0.18, delay:i*0.08}));
-  }
-  function sfxJackpot(){
-    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=> tone({freq:f, type:'sawtooth', duration:0.5, gain:0.13, delay:i*0.09}));
-    tone({freq:1046.5, type:'sine', duration:1.1, gain:0.09, delay:0.4});
-  }
-  function sfxBonusTrigger(){
-    tone({freq:300, freqEnd:1000, type:'sawtooth', duration:0.5, gain:0.2});
-    tone({freq:600, freqEnd:1400, type:'sine', duration:0.5, gain:0.12, delay:0.05});
-  }
-  function sfxRetrigger(){ tone({freq:500, freqEnd:1100, type:'sawtooth', duration:0.3, gain:0.18}); }
-  function sfxCardFlip(){ noiseBurst({duration:0.15, gain:0.18, filterFreq:2200, filterQ:0.6}); }
-  function sfxGambleWin(){ [659.25,987.77].forEach((f,i)=> tone({freq:f, type:'triangle', duration:0.2, gain:0.2, delay:i*0.1})); }
-  function sfxGambleLose(){ tone({freq:220, freqEnd:80, type:'sawtooth', duration:0.4, gain:0.2}); }
-  function sfxCoinCollect(){ [1200,1500,1800].forEach((f,i)=> tone({freq:f, type:'sine', duration:0.12, gain:0.15, delay:i*0.05})); }
+        assistantFigure.addEventListener("click", () => {
+          sfxClick();
+          chipSay("poke");
+        });
 
-  function itemHeight(){ return window.innerWidth <= 520 ? 78 : 110; }
+        // small "looking around" idle eye movement
+        setInterval(() => {
+          if (!eyeL || !eyeR) return;
+          const dx = (Math.random() * 6 - 3).toFixed(1);
+          const dy = (Math.random() * 4 - 2).toFixed(1);
+          eyeL.style.transform = `translate(${dx}px, ${dy}px)`;
+          eyeR.style.transform = `translate(${dx}px, ${dy}px)`;
+        }, 2200);
 
-  function symbolSVG(id){
-    switch(id){
-      case 'cherry': return `
+        let chipIdleTimer = null;
+        function resetChipIdle() {
+          clearTimeout(chipIdleTimer);
+          chipIdleTimer = setTimeout(() => {
+            chipSay("idle");
+            resetChipIdle();
+          }, 32000);
+        }
+        ["click", "keydown"].forEach((evt) =>
+          document.addEventListener(evt, resetChipIdle),
+        );
+        resetChipIdle();
+
+        setTimeout(() => chipSay("greet"), 900);
+
+        // =========================================================
+        // Sound engine — everything synthesized live via Web Audio,
+        // so there are no external audio files to load or license.
+        // =========================================================
+        let soundEnabled = true;
+        let audioCtx = null;
+        function ensureAudioCtx() {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        }
+
+        function tone({
+          freq = 440,
+          freqEnd = null,
+          type = "sine",
+          duration = 0.15,
+          gain = 0.2,
+          delay = 0,
+        }) {
+          if (!soundEnabled) return;
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(Math.max(freq, 1), t0);
+          if (freqEnd !== null)
+            osc.frequency.exponentialRampToValueAtTime(
+              Math.max(freqEnd, 1),
+              t0 + duration,
+            );
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(
+            gain,
+            t0 + Math.min(0.012, duration * 0.2),
+          );
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + duration + 0.02);
+        }
+
+        function noiseBurst({
+          duration = 0.09,
+          gain = 0.25,
+          filterFreq = 1000,
+          filterQ = 1.2,
+          delay = 0,
+        }) {
+          if (!soundEnabled) return;
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + delay;
+          const n = Math.max(1, Math.floor(ctx.sampleRate * duration));
+          const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+          const d = buffer.getChannelData(0);
+          for (let i = 0; i < n; i++)
+            d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          const filt = ctx.createBiquadFilter();
+          filt.type = "bandpass";
+          filt.frequency.value = filterFreq;
+          filt.Q.value = filterQ;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(gain, t0);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+          src.connect(filt);
+          filt.connect(g);
+          g.connect(ctx.destination);
+          src.start(t0);
+        }
+
+        // continuous motor "whir" while the reels spin
+        let whirSrc = null,
+          whirGain = null;
+        function startWhir() {
+          if (!soundEnabled) {
+            return;
+          }
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          stopWhir();
+          const n = ctx.sampleRate * 2;
+          const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+          const d = buffer.getChannelData(0);
+          for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+          const filt = ctx.createBiquadFilter();
+          filt.type = "bandpass";
+          filt.frequency.value = 480;
+          filt.Q.value = 0.7;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.15);
+          src.connect(filt);
+          filt.connect(g);
+          g.connect(ctx.destination);
+          src.start();
+          whirSrc = src;
+          whirGain = g;
+        }
+        function stopWhir() {
+          if (!whirSrc) return;
+          try {
+            const ctx = ensureAudioCtx();
+            const s = whirSrc,
+              g = whirGain;
+            if (ctx && g)
+              g.gain.exponentialRampToValueAtTime(
+                0.0001,
+                ctx.currentTime + 0.2,
+              );
+            setTimeout(() => {
+              try {
+                s.stop();
+              } catch (e) {}
+            }, 260);
+          } catch (e) {}
+          whirSrc = null;
+          whirGain = null;
+        }
+
+        function sfxClick() {
+          tone({ freq: 720, type: "square", duration: 0.045, gain: 0.12 });
+        }
+        function sfxLeverPull() {
+          noiseBurst({
+            duration: 0.12,
+            gain: 0.3,
+            filterFreq: 400,
+            filterQ: 0.8,
+          });
+          tone({
+            freq: 150,
+            type: "triangle",
+            duration: 0.18,
+            gain: 0.22,
+            delay: 0.02,
+          });
+        }
+        function sfxReelStop(index) {
+          const pitch = [720, 640, 560][index] || 620;
+          noiseBurst({
+            duration: 0.09,
+            gain: 0.28,
+            filterFreq: pitch,
+            filterQ: 2.4,
+          });
+          tone({
+            freq: pitch * 0.35,
+            type: "triangle",
+            duration: 0.07,
+            gain: 0.15,
+          });
+        }
+        function sfxWin() {
+          [523.25, 659.25, 783.99].forEach((f, i) =>
+            tone({
+              freq: f,
+              type: "triangle",
+              duration: 0.22,
+              gain: 0.18,
+              delay: i * 0.08,
+            }),
+          );
+        }
+        function sfxJackpot() {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+            tone({
+              freq: f,
+              type: "sawtooth",
+              duration: 0.5,
+              gain: 0.13,
+              delay: i * 0.09,
+            }),
+          );
+          tone({
+            freq: 1046.5,
+            type: "sine",
+            duration: 1.1,
+            gain: 0.09,
+            delay: 0.4,
+          });
+        }
+        function sfxBonusTrigger() {
+          tone({
+            freq: 300,
+            freqEnd: 1000,
+            type: "sawtooth",
+            duration: 0.5,
+            gain: 0.2,
+          });
+          tone({
+            freq: 600,
+            freqEnd: 1400,
+            type: "sine",
+            duration: 0.5,
+            gain: 0.12,
+            delay: 0.05,
+          });
+        }
+        function sfxRetrigger() {
+          tone({
+            freq: 500,
+            freqEnd: 1100,
+            type: "sawtooth",
+            duration: 0.3,
+            gain: 0.18,
+          });
+        }
+        function sfxCardFlip() {
+          noiseBurst({
+            duration: 0.15,
+            gain: 0.18,
+            filterFreq: 2200,
+            filterQ: 0.6,
+          });
+        }
+        function sfxGambleWin() {
+          [659.25, 987.77].forEach((f, i) =>
+            tone({
+              freq: f,
+              type: "triangle",
+              duration: 0.2,
+              gain: 0.2,
+              delay: i * 0.1,
+            }),
+          );
+        }
+        function sfxGambleLose() {
+          tone({
+            freq: 220,
+            freqEnd: 80,
+            type: "sawtooth",
+            duration: 0.4,
+            gain: 0.2,
+          });
+        }
+        function sfxCoinCollect() {
+          [1200, 1500, 1800].forEach((f, i) =>
+            tone({
+              freq: f,
+              type: "sine",
+              duration: 0.12,
+              gain: 0.15,
+              delay: i * 0.05,
+            }),
+          );
+        }
+
+        function itemHeight() {
+          return window.innerWidth <= 520 ? 78 : 110;
+        }
+
+        function symbolSVG(id) {
+          switch (id) {
+            case "cherry":
+              return `
         <svg viewBox="0 0 100 100"><path d="M52 12 C50 26 46 34 42 40" stroke="#4a7c59" stroke-width="5" fill="none" stroke-linecap="round"/>
         <path d="M52 12 C55 24 60 32 66 38" stroke="#4a7c59" stroke-width="5" fill="none" stroke-linecap="round"/>
         <ellipse cx="46" cy="15" rx="10" ry="6" fill="#3f6b4a" transform="rotate(-25 46 15)"/>
         <circle cx="38" cy="64" r="19" fill="#8f2433"/><ellipse cx="32" cy="57" rx="6" ry="4" fill="#fff" opacity=".25"/>
         <circle cx="68" cy="60" r="19" fill="#8f2433"/><ellipse cx="62" cy="53" rx="6" ry="4" fill="#fff" opacity=".25"/></svg>`;
-      case 'bell': return `
+            case "bell":
+              return `
         <svg viewBox="0 0 100 100"><circle cx="50" cy="12" r="5" fill="#C9A227"/>
         <path d="M50 16 C30 16 27 36 27 46 L27 72 L18 80 L82 80 L73 72 L73 46 C73 36 70 16 50 16 Z" fill="#C9A227"/>
         <path d="M40 22 C34 28 32 38 32 46" stroke="#F0D879" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
         <rect x="28" y="80" width="44" height="8" rx="3" fill="#8A6C1C"/>
         <circle cx="50" cy="92" r="5" fill="#8A6C1C"/></svg>`;
-      case 'bar': return `
+            case "bar":
+              return `
         <svg viewBox="0 0 100 100"><rect x="10" y="32" width="80" height="36" rx="6" fill="#100A06" stroke="#8A6C1C" stroke-width="3"/>
         <text x="50" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="26" letter-spacing="2" fill="#F0D879">BAR</text></svg>`;
-      case 'diamond': return `
+            case "diamond":
+              return `
         <svg viewBox="0 0 100 100"><polygon points="50,10 78,42 50,90 22,42" fill="#1f7a5c" stroke="#C9A227" stroke-width="2"/>
         <polygon points="50,10 78,42 50,42" fill="#5fcf9e" opacity=".55"/>
         <polygon points="22,42 50,42 50,90" fill="#0c4834" opacity=".4"/></svg>`;
-      case 'horseshoe': return `
+            case "horseshoe":
+              return `
         <svg viewBox="0 0 100 100"><path d="M26 34 A24 24 0 1 1 74 34" stroke="#C9A227" stroke-width="14" fill="none" stroke-linecap="round"/>
         <circle cx="26" cy="34" r="6" fill="#8A6C1C"/><circle cx="74" cy="34" r="6" fill="#8A6C1C"/>
         <path d="M22 34 L22 74" stroke="#C9A227" stroke-width="10" stroke-linecap="round"/>
         <path d="M78 34 L78 74" stroke="#C9A227" stroke-width="10" stroke-linecap="round"/></svg>`;
-      case 'seven': return `
+            case "seven":
+              return `
         <svg viewBox="0 0 100 100"><text x="50" y="76" text-anchor="middle" font-family="'Abril Fatface', serif" font-size="72" fill="#8f2433" stroke="#F0D879" stroke-width="1.5">7</text>
         <path d="M18 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#C9A227"/>
         <path d="M82 66 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#C9A227"/></svg>`;
-      case 'star': return `
+            case "star":
+              return `
         <svg viewBox="0 0 100 100"><polygon points="50.0,16.0 58.8,41.9 86.1,42.3 64.3,58.6 72.3,84.7 50.0,69.0 27.7,84.7 35.7,58.6 13.9,42.3 41.2,41.9" fill="#F0D879" stroke="#8A6C1C" stroke-width="2.5" stroke-linejoin="round"/>
         <polygon points="50.0,16.0 58.8,41.9 50,54 41.2,41.9" fill="#fff" opacity=".3"/></svg>`;
-      case 'bonus': {
-        let ticks = '';
-        for(let i=0;i<12;i++){
-          const ang = (i/12)*2*Math.PI;
-          const x1 = 50+29*Math.cos(ang), y1 = 50+29*Math.sin(ang);
-          const x2 = 50+35*Math.cos(ang), y2 = 50+35*Math.sin(ang);
-          ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8A6C1C" stroke-width="3" stroke-linecap="round"/>`;
-        }
-        return `<svg viewBox="0 0 100 100">${ticks}
+            case "bonus": {
+              let ticks = "";
+              for (let i = 0; i < 12; i++) {
+                const ang = (i / 12) * 2 * Math.PI;
+                const x1 = 50 + 29 * Math.cos(ang),
+                  y1 = 50 + 29 * Math.sin(ang);
+                const x2 = 50 + 35 * Math.cos(ang),
+                  y2 = 50 + 35 * Math.sin(ang);
+                ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(
+                  1,
+                )}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(
+                  1,
+                )}" stroke="#8A6C1C" stroke-width="3" stroke-linecap="round"/>`;
+              }
+              return `<svg viewBox="0 0 100 100">${ticks}
           <circle cx="50" cy="50" r="29" fill="#C9A227"/>
           <circle cx="50" cy="50" r="29" fill="none" stroke="#8A6C1C" stroke-width="2"/>
           <circle cx="50" cy="50" r="20" fill="#0E3B2E" stroke="#F0D879" stroke-width="1.5"/>
           <polygon points="50,33 59,50 50,67 41,50" fill="#5fcf9e" opacity=".85"/></svg>`;
-      }
-    }
-  }
+            }
+          }
+        }
 
-  function weightedReelPick(reelIndex){
-    const table = REEL_WEIGHTS[reelIndex];
-    let r = Math.random() * REEL_TOTAL;
-    for(const sym of ALL_SYMBOLS){
-      const w = table[sym] || 0;
-      if(r < w) return sym;
-      r -= w;
-    }
-    return 'cherry';
-  }
+        function weightedReelPick(reelIndex) {
+          const table = REEL_WEIGHTS[reelIndex];
+          let r = Math.random() * REEL_TOTAL;
+          for (const sym of ALL_SYMBOLS) {
+            const w = table[sym] || 0;
+            if (r < w) return sym;
+            r -= w;
+          }
+          return "cherry";
+        }
 
-  function shuffledFiller(count){
-    const arr = [];
-    while(arr.length < count){
-      arr.push(ALL_SYMBOLS[Math.floor(Math.random()*ALL_SYMBOLS.length)]);
-    }
-    return arr;
-  }
+        function shuffledFiller(count) {
+          const arr = [];
+          while (arr.length < count) {
+            arr.push(
+              ALL_SYMBOLS[Math.floor(Math.random() * ALL_SYMBOLS.length)],
+            );
+          }
+          return arr;
+        }
 
-  // ---- Paytable ----
-  const paytableEl = document.getElementById('paytable');
-  function addPayChip(id, label){
-    const chip = document.createElement('div');
-    chip.className = 'pay-chip';
-    chip.innerHTML = symbolSVG(id) + `<span>${label}</span>`;
-    paytableEl.appendChild(chip);
-  }
-  Object.keys(PAY).forEach(id => addPayChip(id, `×${PAY[id]}`));
-  addPayChip('star', `WILD ×${SUPER_WILD_PAY}`);
-  addPayChip('bonus', `SCATTER`);
+        // ---- Paytable ----
+        const paytableEl = document.getElementById("paytable");
+        function addPayChip(id, label) {
+          const chip = document.createElement("div");
+          chip.className = "pay-chip";
+          chip.innerHTML = symbolSVG(id) + `<span>${label}</span>`;
+          paytableEl.appendChild(chip);
+        }
+        Object.keys(PAY).forEach((id) => addPayChip(id, `×${PAY[id]}`));
+        addPayChip("star", `WILD ×${SUPER_WILD_PAY}`);
+        addPayChip("bonus", `SCATTER`);
 
-  // ---- Init reels at rest ----
-  const strips = [document.getElementById('strip1'), document.getElementById('strip2'), document.getElementById('strip3')];
-  const windows = [document.getElementById('window1'), document.getElementById('window2'), document.getElementById('window3')];
+        // ---- Init reels at rest ----
+        const strips = [
+          document.getElementById("strip1"),
+          document.getElementById("strip2"),
+          document.getElementById("strip3"),
+        ];
+        const windows = [
+          document.getElementById("window1"),
+          document.getElementById("window2"),
+          document.getElementById("window3"),
+        ];
 
-  function setRestSymbol(stripEl, id){
-    stripEl.style.transition = 'none';
-    stripEl.style.transform = 'translateY(0)';
-    stripEl.innerHTML = '';
-    const div = document.createElement('div');
-    div.className = 'symbol-item';
-    div.innerHTML = symbolSVG(id);
-    stripEl.appendChild(div);
-  }
-  strips.forEach(s => setRestSymbol(s, ALL_SYMBOLS[Math.floor(Math.random()*ALL_SYMBOLS.length)]));
+        function setRestSymbol(stripEl, id) {
+          stripEl.style.transition = "none";
+          stripEl.style.transform = "translateY(0)";
+          stripEl.innerHTML = "";
+          const div = document.createElement("div");
+          div.className = "symbol-item";
+          div.innerHTML = symbolSVG(id);
+          stripEl.appendChild(div);
+        }
+        strips.forEach((s) =>
+          setRestSymbol(
+            s,
+            ALL_SYMBOLS[Math.floor(Math.random() * ALL_SYMBOLS.length)],
+          ),
+        );
 
-  // ---- Credits / bet display ----
-  const creditsDisplay = document.getElementById('creditsDisplay');
-  const betValueEl = document.getElementById('betValue');
-  const betMinus = document.getElementById('betMinus');
-  const betPlus = document.getElementById('betPlus');
-  const spinBtn = document.getElementById('spinBtn');
-  const lever = document.getElementById('lever');
-  const winBanner = document.getElementById('winBanner');
-  const soundToggle = document.getElementById('soundToggle');
-  const soundIcon = document.getElementById('soundIcon');
-  const ICON_ON = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M16 8a5 5 0 010 8" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M18.5 5.5a9 9 0 010 13" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>`;
-  const ICON_OFF = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="#F0D879" stroke-width="2" stroke-linecap="round"/>`;
-  const reloadBtn = document.getElementById('reloadBtn');
+        // ---- Credits / bet display ----
+        const creditsDisplay = document.getElementById("creditsDisplay");
+        const betValueEl = document.getElementById("betValue");
+        const betMinus = document.getElementById("betMinus");
+        const betPlus = document.getElementById("betPlus");
+        const spinBtn = document.getElementById("spinBtn");
+        const lever = document.getElementById("lever");
+        const winBanner = document.getElementById("winBanner");
+        const soundToggle = document.getElementById("soundToggle");
+        const soundIcon = document.getElementById("soundIcon");
+        const ICON_ON = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M16 8a5 5 0 010 8" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M18.5 5.5a9 9 0 010 13" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>`;
+        const ICON_OFF = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="#F0D879" stroke-width="2" stroke-linecap="round"/>`;
+        const reloadBtn = document.getElementById("reloadBtn");
 
-  function renderCredits(){
-    creditsDisplay.textContent = String(Math.max(0, Math.round(credits))).padStart(5, '0');
-  }
-  function renderBet(){ betValueEl.textContent = BET_LEVELS[betIndex]; }
-  function currentBet(){ return BET_LEVELS[betIndex]; }
+        function renderCredits() {
+          creditsDisplay.textContent = String(
+            Math.max(0, Math.round(credits)),
+          ).padStart(5, "0");
+        }
+        function renderBet() {
+          betValueEl.textContent = BET_LEVELS[betIndex];
+        }
+        function currentBet() {
+          return BET_LEVELS[betIndex];
+        }
 
-  function animateCredits(from, to, duration){
-    const start = performance.now();
-    function frame(now){
-      const t = Math.min(1, (now-start)/duration);
-      const val = from + (to-from)*t;
-      creditsDisplay.textContent = String(Math.max(0, Math.round(val))).padStart(5, '0');
-      if(t < 1) requestAnimationFrame(frame);
-      else credits = to;
-    }
-    requestAnimationFrame(frame);
-  }
+        function animateCredits(from, to, duration) {
+          const start = performance.now();
+          function frame(now) {
+            const t = Math.min(1, (now - start) / duration);
+            const val = from + (to - from) * t;
+            creditsDisplay.textContent = String(
+              Math.max(0, Math.round(val)),
+            ).padStart(5, "0");
+            if (t < 1) requestAnimationFrame(frame);
+            else credits = to;
+          }
+          requestAnimationFrame(frame);
+        }
 
-  function refreshControls(){
-    betMinus.disabled = betIndex === 0 || busy;
-    betPlus.disabled = betIndex === BET_LEVELS.length-1 || busy;
-    const canAfford = credits >= currentBet();
-    spinBtn.disabled = busy || !canAfford;
-    lever.disabled = busy || !canAfford;
-    reloadBtn.hidden = credits >= BET_LEVELS[0] || busy;
-  }
+        function checkLowChips() {
+          const threshold = currentBet() * 3;
+          if (credits > 0 && credits < threshold) {
+            if (!chipLowChipsWarned) {
+              chipLowChipsWarned = true;
+              chipSay("lowChips");
+            }
+          } else if (credits >= threshold * 2) {
+            chipLowChipsWarned = false;
+          }
+        }
 
-  betMinus.addEventListener('click', ()=>{ if(betIndex>0 && !busy){ sfxClick(); betIndex--; renderBet(); refreshControls(); } });
-  betPlus.addEventListener('click', ()=>{ if(betIndex<BET_LEVELS.length-1 && !busy){ sfxClick(); betIndex++; renderBet(); refreshControls(); } });
-  reloadBtn.addEventListener('click', ()=>{
-    if(busy) return;
-    sfxCoinCollect();
-    animateCredits(credits, 2000, 500);
-    credits = 2000;
-    setTimeout(refreshControls, 520);
-  });
+        function refreshControls() {
+          betMinus.disabled = betIndex === 0 || busy;
+          betPlus.disabled = betIndex === BET_LEVELS.length - 1 || busy;
+          const canAfford = credits >= currentBet();
+          spinBtn.disabled = busy || !canAfford;
+          lever.disabled = busy || !canAfford;
+          reloadBtn.hidden = credits >= BET_LEVELS[0] || busy;
+        }
 
-  // ---- Reel spin mechanics ----
-  function spinReel(stripEl, finalId, durationMs, reelIndex){
-    return new Promise(resolve=>{
-      const h = itemHeight();
-      const fillerCount = 18;
-      const filler = shuffledFiller(fillerCount);
-      const sequence = filler.concat([finalId]);
-
-      stripEl.style.transition = 'none';
-      stripEl.style.transform = 'translateY(0)';
-      stripEl.innerHTML = '';
-      sequence.forEach(id=>{
-        const div = document.createElement('div');
-        div.className = 'symbol-item';
-        div.innerHTML = symbolSVG(id);
-        stripEl.appendChild(div);
-      });
-
-      const targetOffset = h * (sequence.length - 1);
-
-      requestAnimationFrame(()=>{
-        requestAnimationFrame(()=>{
-          stripEl.style.transition = `transform ${durationMs}ms cubic-bezier(.13,.82,.24,1)`;
-          stripEl.style.transform = `translateY(-${targetOffset}px)`;
+        betMinus.addEventListener("click", () => {
+          if (betIndex > 0 && !busy) {
+            sfxClick();
+            betIndex--;
+            renderBet();
+            refreshControls();
+            if (betIndex === 0) chipSay("betMin");
+          }
         });
-      });
+        betPlus.addEventListener("click", () => {
+          if (betIndex < BET_LEVELS.length - 1 && !busy) {
+            sfxClick();
+            betIndex++;
+            renderBet();
+            refreshControls();
+            if (betIndex === BET_LEVELS.length - 1) chipSay("betMax");
+          }
+        });
+        reloadBtn.addEventListener("click", () => {
+          if (busy) return;
+          sfxCoinCollect();
+          chipSay("reload");
+          chipLowChipsWarned = false;
+          animateCredits(credits, 2000, 500);
+          credits = 2000;
+          setTimeout(refreshControls, 520);
+        });
 
-      let done = false;
-      const onEnd = ()=>{
-        if(done) return;
-        done = true;
-        stripEl.removeEventListener('transitionend', onEnd);
-        sfxReelStop(reelIndex || 0);
-        // small mechanical settle bounce
-        stripEl.style.transition = 'transform 140ms ease-out';
-        stripEl.style.transform = `translateY(-${targetOffset - 5}px)`;
-        setTimeout(()=>{
-          stripEl.style.transform = `translateY(-${targetOffset}px)`;
-          resolve();
-        }, 140);
-      };
-      stripEl.addEventListener('transitionend', onEnd);
-      setTimeout(onEnd, durationMs + 250); // safety fallback
-    });
-  }
+        // ---- Reel spin mechanics ----
+        function spinReel(stripEl, finalId, durationMs, reelIndex) {
+          return new Promise((resolve) => {
+            const h = itemHeight();
+            const fillerCount = 18;
+            const filler = shuffledFiller(fillerCount);
+            const sequence = filler.concat([finalId]);
 
-  function showWinBanner(text, jackpot){
-    winBanner.textContent = text;
-    winBanner.classList.toggle('jackpot', !!jackpot);
-    winBanner.classList.add('show');
-  }
-  function hideWinBanner(){
-    winBanner.classList.remove('show', 'jackpot');
-  }
+            stripEl.style.transition = "none";
+            stripEl.style.transform = "translateY(0)";
+            stripEl.innerHTML = "";
+            sequence.forEach((id) => {
+              const div = document.createElement("div");
+              div.className = "symbol-item";
+              div.innerHTML = symbolSVG(id);
+              stripEl.appendChild(div);
+            });
 
-  function spawnSparks(){
-    const count = 26;
-    for(let i=0;i<count;i++){
-      const s = document.createElement('div');
-      s.className = 'spark';
-      const angle = Math.random()*Math.PI*2;
-      const dist = 120 + Math.random()*180;
-      s.style.setProperty('--dx', Math.cos(angle)*dist + 'px');
-      s.style.setProperty('--dy', Math.sin(angle)*dist + 'px');
-      s.style.left = (window.innerWidth/2) + 'px';
-      s.style.top = (window.innerHeight/2) + 'px';
-      s.style.background = Math.random() > .5 ? 'var(--brass-light)' : 'var(--ember)';
-      document.body.appendChild(s);
-      setTimeout(()=>s.remove(), 950);
-    }
-  }
+            const targetOffset = h * (sequence.length - 1);
 
-  function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                stripEl.style.transition = `transform ${durationMs}ms cubic-bezier(.13,.82,.24,1)`;
+                stripEl.style.transform = `translateY(-${targetOffset}px)`;
+              });
+            });
 
-  function evaluateSpin(results, bet){
-    const combo = results.slice();
-    const nb = combo.filter(s=>s==='bonus').length;
-    const nw = combo.filter(s=>s==='star').length;
+            let done = false;
+            const onEnd = () => {
+              if (done) return;
+              done = true;
+              stripEl.removeEventListener("transitionend", onEnd);
+              sfxReelStop(reelIndex || 0);
+              // small mechanical settle bounce
+              stripEl.style.transition = "transform 140ms ease-out";
+              stripEl.style.transform = `translateY(-${targetOffset - 5}px)`;
+              setTimeout(() => {
+                stripEl.style.transform = `translateY(-${targetOffset}px)`;
+                resolve();
+              }, 140);
+            };
+            stripEl.addEventListener("transitionend", onEnd);
+            setTimeout(onEnd, durationMs + 250); // safety fallback
+          });
+        }
 
-    if(nb === 3){
-      return { type:'bonus3', win:0, freeSpins:FREE_SPINS_3, multiplier:FREE_SPINS_3_MULT, winningReels:[0,1,2] };
-    }
-    if(nb === 2){
-      const idxs = [0,1,2].filter(i=>combo[i]==='bonus');
-      return { type:'bonus2', win:0, freeSpins:FREE_SPINS_2, multiplier:1, winningReels:idxs };
-    }
-    if(nw === 3){
-      return { type:'superwild', win:bet*SUPER_WILD_PAY, jackpot:true, winningReels:[0,1,2] };
-    }
-    const nonWild = combo.filter(s=>s!=='star');
-    if(nw > 0 && nonWild.length && !nonWild.includes('bonus') && new Set(nonWild).size === 1){
-      const sym = nonWild[0];
-      return { type:'match', win:bet*PAY[sym], jackpot:sym==='seven', winningReels:[0,1,2] };
-    }
-    if(nw === 0 && new Set(combo).size === 1 && PAY[combo[0]] !== undefined){
-      const sym = combo[0];
-      return { type:'match', win:bet*PAY[sym], jackpot:sym==='seven', winningReels:[0,1,2] };
-    }
-    if(nw === 0 && combo.filter(s=>s==='seven').length === 2){
-      const idxs = [0,1,2].filter(i=>combo[i]==='seven');
-      return { type:'twoseven', win:bet*TWO_SEVEN_PAY, winningReels:idxs };
-    }
-    if(combo.filter(s=>s==='cherry').length === 2){
-      const idxs = [0,1,2].filter(i=>combo[i]==='cherry');
-      return { type:'twocherry', win:bet*TWO_CHERRY_PAY, winningReels:idxs };
-    }
-    return { type:'none', win:0, winningReels:[] };
-  }
+        function showWinBanner(text, jackpot) {
+          winBanner.textContent = text;
+          winBanner.classList.toggle("jackpot", !!jackpot);
+          winBanner.classList.add("show");
+        }
+        function hideWinBanner() {
+          winBanner.classList.remove("show", "jackpot");
+        }
 
-  async function doSpin(bet, deduct, fast){
-    spinning = true;
-    hideWinBanner();
-    windows.forEach(w => w.classList.remove('win-glow'));
-    if(deduct){
-      const newCredits = credits - bet;
-      animateCredits(credits, newCredits, 300);
-      credits = newCredits;
-      refreshControls();
-    }
-    const results = [0,1,2].map(i=>weightedReelPick(i));
-    const durations = fast ? [650,850,1050] : [950,1300,1650];
-    startWhir();
-    await Promise.all(results.map((r,i)=>spinReel(strips[i], r, durations[i], i)));
-    stopWhir();
-    spinning = false;
-    return evaluateSpin(results, bet);
-  }
+        function spawnSparks() {
+          const count = 26;
+          for (let i = 0; i < count; i++) {
+            const s = document.createElement("div");
+            s.className = "spark";
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 120 + Math.random() * 180;
+            s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+            s.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+            s.style.left = window.innerWidth / 2 + "px";
+            s.style.top = window.innerHeight / 2 + "px";
+            s.style.background =
+              Math.random() > 0.5 ? "var(--brass-light)" : "var(--ember)";
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 950);
+          }
+        }
 
-  function flashJackpot(){
-    document.body.classList.add('jackpot-flash');
-    spawnSparks();
-    setTimeout(()=>document.body.classList.remove('jackpot-flash'), 950);
-  }
+        function sleep(ms) {
+          return new Promise((r) => setTimeout(r, ms));
+        }
 
-  function highlight(reels){
-    reels.forEach(i => windows[i].classList.add('win-glow'));
-  }
+        function evaluateSpin(results, bet) {
+          const combo = results.slice();
+          const nb = combo.filter((s) => s === "bonus").length;
+          const nw = combo.filter((s) => s === "star").length;
 
-  async function spin(){
-    if(busy) return;
-    if(credits < currentBet()) return;
-    busy = true;
-    refreshControls();
-    const bet = currentBet();
-    const result = await doSpin(bet, true, false);
-    await handleResult(result, bet);
-  }
+          if (nb === 3) {
+            return {
+              type: "bonus3",
+              win: 0,
+              freeSpins: FREE_SPINS_3,
+              multiplier: FREE_SPINS_3_MULT,
+              winningReels: [0, 1, 2],
+            };
+          }
+          if (nb === 2) {
+            const idxs = [0, 1, 2].filter((i) => combo[i] === "bonus");
+            return {
+              type: "bonus2",
+              win: 0,
+              freeSpins: FREE_SPINS_2,
+              multiplier: 1,
+              winningReels: idxs,
+            };
+          }
+          if (nw === 3) {
+            return {
+              type: "superwild",
+              win: bet * SUPER_WILD_PAY,
+              jackpot: true,
+              winningReels: [0, 1, 2],
+            };
+          }
+          const nonWild = combo.filter((s) => s !== "star");
+          if (
+            nw > 0 &&
+            nonWild.length &&
+            !nonWild.includes("bonus") &&
+            new Set(nonWild).size === 1
+          ) {
+            const sym = nonWild[0];
+            return {
+              type: "match",
+              win: bet * PAY[sym],
+              jackpot: sym === "seven",
+              winningReels: [0, 1, 2],
+            };
+          }
+          if (
+            nw === 0 &&
+            new Set(combo).size === 1 &&
+            PAY[combo[0]] !== undefined
+          ) {
+            const sym = combo[0];
+            return {
+              type: "match",
+              win: bet * PAY[sym],
+              jackpot: sym === "seven",
+              winningReels: [0, 1, 2],
+            };
+          }
+          if (nw === 0 && combo.filter((s) => s === "seven").length === 2) {
+            const idxs = [0, 1, 2].filter((i) => combo[i] === "seven");
+            return {
+              type: "twoseven",
+              win: bet * TWO_SEVEN_PAY,
+              winningReels: idxs,
+            };
+          }
+          if (combo.filter((s) => s === "cherry").length === 2) {
+            const idxs = [0, 1, 2].filter((i) => combo[i] === "cherry");
+            return {
+              type: "twocherry",
+              win: bet * TWO_CHERRY_PAY,
+              winningReels: idxs,
+            };
+          }
+          return { type: "none", win: 0, winningReels: [] };
+        }
 
-  async function handleResult(result, bet){
-    if(result.type === 'bonus2' || result.type === 'bonus3'){
-      highlight(result.winningReels);
-      const big = result.type === 'bonus3';
-      showWinBanner(big ? `★★ MEGA BONUS · ${result.freeSpins} FREE SPINS ×${result.multiplier} ★★` : `★ BONUS · ${result.freeSpins} FREE SPINS ★`, big);
-      sfxBonusTrigger();
-      if(big) flashJackpot();
-      await sleep(700);
-      await runFreeSpins(result.freeSpins, result.multiplier, bet);
-      return;
-    }
-    if(result.win > 0){
-      highlight(result.winningReels);
-      if(result.jackpot){
-        showWinBanner(`★ JACKPOT · +${result.win} CHIPS ★`, true);
-        sfxJackpot();
-        flashJackpot();
-      } else {
-        showWinBanner(`+${result.win} CHIPS`, false);
-        sfxWin();
-      }
-      offerGamble(result.win);
-      return;
-    }
-    busy = false;
-    refreshControls();
-  }
+        async function doSpin(bet, deduct, fast) {
+          spinning = true;
+          hideWinBanner();
+          windows.forEach((w) => w.classList.remove("win-glow"));
+          if (deduct) {
+            const newCredits = credits - bet;
+            animateCredits(credits, newCredits, 300);
+            credits = newCredits;
+            refreshControls();
+          }
+          const results = [0, 1, 2].map((i) => weightedReelPick(i));
+          const durations = fast ? [650, 850, 1050] : [950, 1300, 1650];
+          startWhir();
+          await Promise.all(
+            results.map((r, i) => spinReel(strips[i], r, durations[i], i)),
+          );
+          stopWhir();
+          spinning = false;
+          return evaluateSpin(results, bet);
+        }
 
-  async function runFreeSpins(count, multiplier, bet){
-    freeSpins = { remaining:count, multiplier, active:true };
-    let total = 0;
-    updateFreeSpinsBadge();
-    while(freeSpins.remaining > 0){
-      await sleep(450);
-      freeSpins.remaining--;
-      updateFreeSpinsBadge();
-      const result = await doSpin(bet, false, true);
-      if(result.type === 'bonus2' || result.type === 'bonus3'){
-        freeSpins.remaining += result.freeSpins;
-        freeSpins.multiplier = Math.max(freeSpins.multiplier, result.multiplier);
-        highlight(result.winningReels);
-        showWinBanner(`★ RETRIGGER · +${result.freeSpins} SPINS ★`, true);
-        sfxRetrigger();
-        updateFreeSpinsBadge();
-        await sleep(500);
-        windows.forEach(w => w.classList.remove('win-glow'));
-        continue;
-      }
-      if(result.win > 0){
-        const paid = result.win * freeSpins.multiplier;
-        total += paid;
-        highlight(result.winningReels);
-        showWinBanner(`+${paid} CHIPS`, result.jackpot);
-        if(result.jackpot){ sfxJackpot(); flashJackpot(); } else { sfxWin(); }
-        await sleep(500);
-        windows.forEach(w => w.classList.remove('win-glow'));
-      }
-    }
-    freeSpins.active = false;
-    updateFreeSpinsBadge();
-    if(total > 0){
-      showWinBanner(`FREE SPINS TOTAL · +${total} CHIPS`, false);
-      offerGamble(total);
-    } else {
-      hideWinBanner();
-      busy = false;
-      refreshControls();
-    }
-  }
+        function flashJackpot() {
+          document.body.classList.add("jackpot-flash");
+          spawnSparks();
+          setTimeout(
+            () => document.body.classList.remove("jackpot-flash"),
+            950,
+          );
+        }
 
-  // ---- Gamble (double or nothing) ----
-  const freeSpinsBadge = document.getElementById('freeSpinsBadge');
-  const gamblePanel = document.getElementById('gamblePanel');
-  const gamblePrompt = document.getElementById('gamblePrompt');
-  const collectBtn = document.getElementById('collectBtn');
-  const gambleBtn = document.getElementById('gambleBtn');
-  const gambleCards = document.getElementById('gambleCards');
-  const gambleCard = document.getElementById('gambleCard');
-  const pickRed = document.getElementById('pickRed');
-  const pickBlack = document.getElementById('pickBlack');
+        function highlight(reels) {
+          reels.forEach((i) => windows[i].classList.add("win-glow"));
+        }
 
-  function updateFreeSpinsBadge(){
-    if(freeSpins.active){
-      freeSpinsBadge.hidden = false;
-      freeSpinsBadge.textContent = `FREE SPINS · ${freeSpins.remaining} LEFT` + (freeSpins.multiplier>1 ? ` · ×${freeSpins.multiplier} WIN` : '');
-    } else {
-      freeSpinsBadge.hidden = true;
-    }
-  }
+        async function spin() {
+          if (busy) return;
+          if (credits < currentBet()) return;
+          busy = true;
+          refreshControls();
+          chipSay("spinStart");
+          const bet = currentBet();
+          const result = await doSpin(bet, true, false);
+          await handleResult(result, bet);
+        }
 
-  function offerGamble(amount){
-    pendingWin = amount;
-    busy = true;
-    refreshControls();
-    gamblePanel.hidden = false;
-    gambleCards.hidden = true;
-    collectBtn.hidden = false;
-    gambleBtn.hidden = false;
-    collectBtn.textContent = `Collect ${amount}`;
-    gamblePrompt.textContent = `Collect ${amount} chips, or gamble double or nothing?`;
-  }
+        async function handleResult(result, bet) {
+          if (result.type === "bonus2" || result.type === "bonus3") {
+            highlight(result.winningReels);
+            const big = result.type === "bonus3";
+            showWinBanner(
+              big
+                ? `★★ MEGA BONUS · ${result.freeSpins} FREE SPINS ×${result.multiplier} ★★`
+                : `★ BONUS · ${result.freeSpins} FREE SPINS ★`,
+              big,
+            );
+            sfxBonusTrigger();
+            chipSay(big ? "megaBonus" : "bonus", "excited");
+            if (big) flashJackpot();
+            await sleep(700);
+            await runFreeSpins(result.freeSpins, result.multiplier, bet);
+            return;
+          }
+          if (result.win > 0) {
+            highlight(result.winningReels);
+            if (result.jackpot) {
+              showWinBanner(`★ JACKPOT · +${result.win} CHIPS ★`, true);
+              sfxJackpot();
+              chipSay(
+                result.type === "superwild" ? "superWild" : "jackpot",
+                "excited",
+              );
+              flashJackpot();
+              await sleep(1400);
+            } else {
+              showWinBanner(`+${result.win} CHIPS`, false);
+              sfxWin();
+              chipSay(result.win >= bet * 15 ? "winBig" : "winSmall");
+              await sleep(700);
+            }
+            offerGamble(result.win);
+            return;
+          }
+          chipSay("noWin");
+          checkLowChips();
+          busy = false;
+          refreshControls();
+        }
 
-  function resolveGamble(amountToCredit){
-    gamblePanel.hidden = true;
-    pendingWin = 0;
-    if(amountToCredit > 0) sfxCoinCollect();
-    animateCredits(credits, credits + amountToCredit, 500);
-    credits = credits + amountToCredit;
-    busy = false;
-    refreshControls();
-  }
+        async function runFreeSpins(count, multiplier, bet) {
+          freeSpins = { remaining: count, multiplier, active: true };
+          let total = 0;
+          updateFreeSpinsBadge();
+          while (freeSpins.remaining > 0) {
+            await sleep(450);
+            freeSpins.remaining--;
+            updateFreeSpinsBadge();
+            const result = await doSpin(bet, false, true);
+            if (result.type === "bonus2" || result.type === "bonus3") {
+              freeSpins.remaining += result.freeSpins;
+              freeSpins.multiplier = Math.max(
+                freeSpins.multiplier,
+                result.multiplier,
+              );
+              highlight(result.winningReels);
+              showWinBanner(`★ RETRIGGER · +${result.freeSpins} SPINS ★`, true);
+              sfxRetrigger();
+              chipSay("retrigger", "excited");
+              updateFreeSpinsBadge();
+              await sleep(500);
+              windows.forEach((w) => w.classList.remove("win-glow"));
+              continue;
+            }
+            if (result.win > 0) {
+              const paid = result.win * freeSpins.multiplier;
+              total += paid;
+              highlight(result.winningReels);
+              showWinBanner(`+${paid} CHIPS`, result.jackpot);
+              if (result.jackpot) {
+                sfxJackpot();
+                flashJackpot();
+              } else {
+                sfxWin();
+              }
+              await sleep(500);
+              windows.forEach((w) => w.classList.remove("win-glow"));
+            }
+          }
+          freeSpins.active = false;
+          updateFreeSpinsBadge();
+          if (total > 0) {
+            showWinBanner(`FREE SPINS TOTAL · +${total} CHIPS`, false);
+            offerGamble(total);
+          } else {
+            hideWinBanner();
+            checkLowChips();
+            busy = false;
+            refreshControls();
+          }
+        }
 
-  collectBtn.addEventListener('click', ()=> resolveGamble(pendingWin));
+        // ---- Gamble (double or nothing) ----
+        const freeSpinsBadge = document.getElementById("freeSpinsBadge");
+        const gamblePanel = document.getElementById("gamblePanel");
+        const gamblePrompt = document.getElementById("gamblePrompt");
+        const collectBtn = document.getElementById("collectBtn");
+        const gambleBtn = document.getElementById("gambleBtn");
+        const gambleCards = document.getElementById("gambleCards");
+        const gambleCard = document.getElementById("gambleCard");
+        const pickRed = document.getElementById("pickRed");
+        const pickBlack = document.getElementById("pickBlack");
 
-  gambleBtn.addEventListener('click', ()=>{
-    sfxClick();
-    collectBtn.hidden = true;
-    gambleBtn.hidden = true;
-    gambleCards.hidden = false;
-    gambleCard.textContent = '?';
-    gambleCard.className = 'gamble-card';
-    gamblePrompt.textContent = `Pick a colour — guess right to double ${pendingWin} to ${pendingWin*2}`;
-  });
+        function updateFreeSpinsBadge() {
+          if (freeSpins.active) {
+            freeSpinsBadge.hidden = false;
+            freeSpinsBadge.textContent =
+              `FREE SPINS · ${freeSpins.remaining} LEFT` +
+              (freeSpins.multiplier > 1
+                ? ` · ×${freeSpins.multiplier} WIN`
+                : "");
+          } else {
+            freeSpinsBadge.hidden = true;
+          }
+        }
 
-  function pickColor(color){
-    sfxCardFlip();
-    pickRed.disabled = true;
-    pickBlack.disabled = true;
-    const outcome = Math.random() < 0.5 ? 'red' : 'black';
-    setTimeout(()=>{
-      gambleCard.textContent = outcome === 'red' ? '♦' : '♠';
-      gambleCard.classList.add(outcome);
-      setTimeout(()=>{
-        pickRed.disabled = false;
-        pickBlack.disabled = false;
-        if(outcome === color){
-          sfxGambleWin();
-          pendingWin *= 2;
+        function offerGamble(amount) {
+          pendingWin = amount;
+          busy = true;
+          refreshControls();
+          gamblePanel.hidden = false;
           gambleCards.hidden = true;
           collectBtn.hidden = false;
           gambleBtn.hidden = false;
-          collectBtn.textContent = `Collect ${pendingWin}`;
-          gamblePrompt.textContent = `Doubled! ${pendingWin} chips — collect, or push your luck again?`;
-        } else {
-          sfxGambleLose();
-          gamblePrompt.textContent = `No luck — those chips are gone.`;
-          setTimeout(()=> resolveGamble(0), 850);
+          collectBtn.textContent = `Collect ${amount}`;
+          gamblePrompt.textContent = `Collect ${amount} chips, or gamble double or nothing?`;
+          chipSay("gambleOffered");
         }
-      }, 500);
-    }, 250);
-  }
-  pickRed.addEventListener('click', ()=>pickColor('red'));
-  pickBlack.addEventListener('click', ()=>pickColor('black'));
 
-  spinBtn.addEventListener('click', ()=>{ sfxClick(); spin(); });
-  lever.addEventListener('click', ()=>{
-    if(busy || credits < currentBet()) return;
-    sfxLeverPull();
-    lever.classList.add('pulled');
-    setTimeout(()=> lever.classList.remove('pulled'), 550);
-    spin();
-  });
+        function resolveGamble(amountToCredit) {
+          gamblePanel.hidden = true;
+          pendingWin = 0;
+          if (amountToCredit > 0) sfxCoinCollect();
+          animateCredits(credits, credits + amountToCredit, 500);
+          credits = credits + amountToCredit;
+          busy = false;
+          checkLowChips();
+          refreshControls();
+        }
 
-  soundToggle.addEventListener('click', ()=>{
-    soundEnabled = !soundEnabled;
-    soundIcon.innerHTML = soundEnabled ? ICON_ON : ICON_OFF;
-    soundToggle.setAttribute('aria-label', soundEnabled ? 'Mute sound' : 'Unmute sound');
-    if(soundEnabled){ ensureAudioCtx(); sfxClick(); }
-  });
+        collectBtn.addEventListener("click", () => resolveGamble(pendingWin));
 
-  renderCredits();
-  renderBet();
-  refreshControls();
-})();
-</script>
+        gambleBtn.addEventListener("click", () => {
+          sfxClick();
+          collectBtn.hidden = true;
+          gambleBtn.hidden = true;
+          gambleCards.hidden = false;
+          gambleCard.textContent = "?";
+          gambleCard.className = "gamble-card";
+          gamblePrompt.textContent = `Pick a colour — guess right to double ${pendingWin} to ${
+            pendingWin * 2
+          }`;
+        });
 
-</body>
+        function pickColor(color) {
+          sfxCardFlip();
+          pickRed.disabled = true;
+          pickBlack.disabled = true;
+          const outcome = Math.random() < 0.5 ? "red" : "black";
+          setTimeout(() => {
+            gambleCard.textContent = outcome === "red" ? "♦" : "♠";
+            gambleCard.classList.add(outcome);
+            setTimeout(() => {
+              pickRed.disabled = false;
+              pickBlack.disabled = false;
+              if (outcome === color) {
+                sfxGambleWin();
+                chipSay("gambleWin", "excited");
+                pendingWin *= 2;
+                gambleCards.hidden = true;
+                collectBtn.hidden = false;
+                gambleBtn.hidden = false;
+                collectBtn.textContent = `Collect ${pendingWin}`;
+                gamblePrompt.textContent = `Doubled! ${pendingWin} chips — collect, or push your luck again?`;
+              } else {
+                sfxGambleLose();
+                chipSay("gambleLose");
+                gamblePrompt.textContent = `No luck — those chips are gone.`;
+                setTimeout(() => resolveGamble(0), 850);
+              }
+            }, 500);
+          }, 250);
+        }
+        pickRed.addEventListener("click", () => pickColor("red"));
+        pickBlack.addEventListener("click", () => pickColor("black"));
+
+        spinBtn.addEventListener("click", () => {
+          sfxClick();
+          spin();
+        });
+        lever.addEventListener("click", () => {
+          if (busy || credits < currentBet()) return;
+          sfxLeverPull();
+          lever.classList.add("pulled");
+          setTimeout(() => lever.classList.remove("pulled"), 550);
+          spin();
+        });
+
+        soundToggle.addEventListener("click", () => {
+          soundEnabled = !soundEnabled;
+          soundIcon.innerHTML = soundEnabled ? ICON_ON : ICON_OFF;
+          soundToggle.setAttribute(
+            "aria-label",
+            soundEnabled ? "Mute sound" : "Unmute sound",
+          );
+          if (soundEnabled) {
+            ensureAudioCtx();
+            sfxClick();
+          }
+        });
+
+        renderCredits();
+        renderBet();
+        refreshControls();
+      })();
+    </script>
+  </body>
 </html>
