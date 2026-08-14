@@ -1989,41 +1989,50 @@
     return { type:'none', win:0, winningReels:[] };
   }
 
-  // All reels start spinning together. When a pair is selected, the
-  // animation timings are stretched so the first relevant reel settles sooner,
-  // the second matching reel settles later, and reel 3 remains the final reveal.
-  // This preserves the classic "all reels spinning at once" feel.
+  // All reels start spinning together. Timing only slows down when a pair
+  // is actually a paying two-of-a-kind (two 7s or two cherries). Other
+  // decorative/non-paying pairs keep the normal reel timing.
   function getSpinDurations(results, fast){
     const normal = fast ? [650, 820, 980] : [950, 1200, 1450];
 
-    const pair01 = results[0] === results[1];
-    const pair02 = results[0] === results[2];
-    const pair12 = results[1] === results[2];
-    const hasPair = pair01 || pair02 || pair12;
+    // These are the only two-symbol combinations that pay immediately.
+    const winningPairSymbols = new Set(['seven', 'cherry']);
 
-    if(!hasPair) return normal;
+    // If all three are identical and the symbol is a normal paying symbol,
+    // use the full suspense sequence with reel 3 as the final reveal.
+    const isPayingTriple = results[0] === results[1] &&
+                           results[1] === results[2] &&
+                           winningPairSymbols.has(results[0]);
 
-    // All three start together. Only their stopping times differ.
-    // Triple match: reel 1 -> normal, reel 2 -> slow, reel 3 -> slowest.
-    if(pair01 && pair02 && pair12){
-      return fast ? [800, 1750, 3000] : [1050, 2300, 3600];
+    if(isPayingTriple){
+      return fast ? [800, 1750, 3000] : [1050, 2300, 3000];
     }
 
-    // Pair on reels 1+2: reel 1 lands first, matching reel 2 lands later,
-    // while reel 3 remains the longest-running final reveal.
+    // Find every paying pair. If there is one, the two matching reels get
+    // the earlier/medium stops and the remaining reel gets extra spin time
+    // so it can make the final reveal that completes a three-of-a-kind.
+    const pair01 = results[0] === results[1] && winningPairSymbols.has(results[0]);
+    const pair02 = results[0] === results[2] && winningPairSymbols.has(results[0]);
+    const pair12 = results[1] === results[2] && winningPairSymbols.has(results[1]);
+
+    if(!pair01 && !pair02 && !pair12){
+      // Non-paying pairs should feel exactly like ordinary spins.
+      return normal;
+    }
+
     if(pair01){
-      return fast ? [820, 1900, 2700] : [1050, 2400, 3300];
+      // Reels 1+2 already form a paying pair; reel 3 is the suspense reel.
+      return fast ? [700, 1100, 2300] : [950, 1250, 2750];
     }
 
-    // Pair on reels 1+3: reel 1 lands first, reel 2 is intermediate,
-    // and matching reel 3 is deliberately the final / slowest reveal.
     if(pair02){
-      return fast ? [820, 1650, 3000] : [1050, 2200, 3500];
+      // Reels 1+3 match; reel 2 is the only reel that can complete the triple,
+      // so it receives the longest duration.
+      return fast ? [700, 2300, 1100] : [950, 2750, 1250];
     }
 
-    // Pair on reels 2+3: reel 1 lands first, then matching reel 2,
-    // with matching reel 3 as the final / slowest reveal.
-    return fast ? [800, 1850, 3000] : [1050, 2350, 3500];
+    // Reels 2+3 match; reel 1 is the suspense reel and gets the extra time.
+    return fast ? [2300, 700, 1100] : [2750, 950, 1250];
   }
 
   async function doSpin(bet, deduct, fast){
