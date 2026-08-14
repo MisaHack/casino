@@ -1989,6 +1989,43 @@
     return { type:'none', win:0, winningReels:[] };
   }
 
+  // All reels start spinning together. When a pair is selected, the
+  // animation timings are stretched so the first relevant reel settles sooner,
+  // the second matching reel settles later, and reel 3 remains the final reveal.
+  // This preserves the classic "all reels spinning at once" feel.
+  function getSpinDurations(results, fast){
+    const normal = fast ? [650, 820, 980] : [950, 1200, 1450];
+
+    const pair01 = results[0] === results[1];
+    const pair02 = results[0] === results[2];
+    const pair12 = results[1] === results[2];
+    const hasPair = pair01 || pair02 || pair12;
+
+    if(!hasPair) return normal;
+
+    // All three start together. Only their stopping times differ.
+    // Triple match: reel 1 -> normal, reel 2 -> slow, reel 3 -> slowest.
+    if(pair01 && pair02 && pair12){
+      return fast ? [800, 1750, 3000] : [1050, 2300, 3600];
+    }
+
+    // Pair on reels 1+2: reel 1 lands first, matching reel 2 lands later,
+    // while reel 3 remains the longest-running final reveal.
+    if(pair01){
+      return fast ? [820, 1900, 2700] : [1050, 2400, 3300];
+    }
+
+    // Pair on reels 1+3: reel 1 lands first, reel 2 is intermediate,
+    // and matching reel 3 is deliberately the final / slowest reveal.
+    if(pair02){
+      return fast ? [820, 1650, 3000] : [1050, 2200, 3500];
+    }
+
+    // Pair on reels 2+3: reel 1 lands first, then matching reel 2,
+    // with matching reel 3 as the final / slowest reveal.
+    return fast ? [800, 1850, 3000] : [1050, 2350, 3500];
+  }
+
   async function doSpin(bet, deduct, fast){
     spinning = true;
     hideWinBanner();
@@ -1999,10 +2036,20 @@
       credits = newCredits;
       refreshControls();
     }
+
     const results = [0,1,2].map(i=>weightedReelPick(i));
-    const durations = fast ? [650,850,1050] : [950,1300,1650];
+    const durations = getSpinDurations(results, fast);
+
     startWhir();
-    await Promise.all(results.map((r,i)=>spinReel(strips[i], r, durations[i], i)));
+
+    // Prepare all reels first so they can begin moving together.
+    // Their individual durations control when each one settles.
+    const spinPromises = results.map((r,i) =>
+      spinReel(strips[i], r, durations[i], i)
+    );
+
+    await Promise.all(spinPromises);
+
     stopWhir();
     spinning = false;
     return evaluateSpin(results, bet);
