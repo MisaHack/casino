@@ -105,11 +105,16 @@
   .rivet.bl{ bottom:10px; left:10px; }
   .rivet.br{ bottom:10px; right:10px; }
 
-  .language-switcher{
+  .top-utility-bar{
     position:fixed;
     top:16px;
     right:16px;
     z-index:100;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .language-switcher{
     display:flex;
     gap:4px;
     padding:4px;
@@ -118,6 +123,37 @@
     background:rgba(16,10,6,.82);
     box-shadow:0 4px 14px rgba(0,0,0,.35);
     backdrop-filter:blur(6px);
+  }
+  .sound-controls{
+    position:static;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 7px 4px 4px;
+    border:1px solid rgba(201,162,39,.45);
+    border-radius:999px;
+    background:rgba(16,10,6,.82);
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+    backdrop-filter:blur(6px);
+  }
+  .sound-controls .sound-toggle{
+    position:static;
+    flex:none;
+  }
+  .volume-control{
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .volume-label{
+    color:rgba(243,233,210,.62);
+    font:700 9px 'Inter',sans-serif;
+    letter-spacing:1px;
+  }
+  .volume-slider{
+    width:72px;
+    accent-color:var(--brass);
+    cursor:pointer;
   }
   .language-btn{
     border:0;
@@ -135,13 +171,15 @@
     box-shadow:0 2px 6px rgba(0,0,0,.28);
   }
   @media (max-width:520px){
-    .language-switcher{ top:10px; right:10px; }
+    .top-utility-bar{ top:10px; right:10px; gap:4px; }
     .language-btn{ padding:5px 8px; }
+    .sound-controls{ padding-right:5px; }
+    .volume-slider{ width:54px; }
+    .volume-label{ display:none; }
   }
 
   .sound-toggle{
-    position:absolute;
-    top:9px; right:32px;
+    position:static;
     width:22px; height:22px;
     border-radius:50%;
     border:1px solid var(--brass-dark);
@@ -668,9 +706,24 @@
 </head>
 <body>
 
-<div class="language-switcher" aria-label="Language selector">
-  <button class="language-btn active" id="langEn" type="button" data-lang="en">EN</button>
-  <button class="language-btn" id="langSr" type="button" data-lang="sr">SR</button>
+<div class="top-utility-bar">
+  <div class="sound-controls" aria-label="Sound controls" data-i18n-aria="soundControls">
+    <button class="sound-toggle" id="soundToggle" aria-label="Mute sound" title="Mute sound" data-i18n-aria="muteSound" data-i18n-title="muteSound">
+      <svg id="soundIcon" viewBox="0 0 24 24" fill="none">
+        <path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/>
+        <path d="M16 8a5 5 0 010 8" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M18.5 5.5a9 9 0 010 13" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>
+      </svg>
+    </button>
+    <div class="volume-control">
+      <span class="volume-label" data-i18n="volumeLabel">VOL</span>
+      <input id="volumeSlider" class="volume-slider" type="range" min="0" max="100" step="1" value="75" aria-label="Sound volume" data-i18n-aria="volumeAria" />
+    </div>
+  </div>
+  <div class="language-switcher" aria-label="Language selector">
+    <button class="language-btn active" id="langEn" type="button" data-lang="en">EN</button>
+    <button class="language-btn" id="langSr" type="button" data-lang="sr">SR</button>
+  </div>
 </div>
 
 <div class="stage">
@@ -687,14 +740,6 @@
       <div class="rivet tr"></div>
       <div class="rivet bl"></div>
       <div class="rivet br"></div>
-
-      <button class="sound-toggle" id="soundToggle" aria-label="Mute sound" title="Mute sound" data-i18n-aria="muteSound" data-i18n-title="muteSound">
-        <svg id="soundIcon" viewBox="0 0 24 24" fill="none">
-          <path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/>
-          <path d="M16 8a5 5 0 010 8" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none"/>
-          <path d="M18.5 5.5a9 9 0 010 13" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>
-        </svg>
-      </button>
 
       <div class="glass-panel">
         <div class="reel-window" id="window1"><div class="reel-strip" id="strip1"></div></div>
@@ -1319,7 +1364,7 @@
       pageTitle:'The Gilded Reel — Slot Machine Demo', title:'The Gilded Reel', tagline:'Miša Lihvarček · Casino',
       chips:'CHIPS', bet:'BET', spin:'SPIN', collect:'Collect', gamble2:'Gamble ×2',
       red:'RED', black:'BLACK', reloadChips:'Reload Chips',
-      muteSound:'Mute sound', unmuteSound:'Unmute sound', dismissChip:'Dismiss Chip',
+      muteSound:'Mute sound', unmuteSound:'Unmute sound', volumeLabel:'VOL', volumeAria:'Sound volume', soundControls:'Sound controls', dismissChip:'Dismiss Chip',
       hideChip:'Hide Chip', showChip:'Bring Chip back', pullLever:'Pull lever to spin',
       anyTwoCherries:'Any two 🍒 pays ×1 · Any two 7 (no wild) pays ×5 · WILD substitutes for everything but SCATTER.',
       mathLine:'Designed to mirror real reel-slot math: ~94.5% theoretical return, jackpot odds ≈ 1 in 1,638 spins.',
@@ -1344,7 +1389,7 @@
       pageTitle:'The Gilded Reel — Slot Igra', title:'The Gilded Reel', tagline:'Miša Lihvarček · Kazino',
       chips:'ŽETONI', bet:'ULOG', spin:'ZAVRTI', collect:'Uzmi', gamble2:'Duplo ili ništa ×2',
       red:'CRVENO', black:'CRNO', reloadChips:'Dopuni žetone',
-      muteSound:'Utišaj zvuk', unmuteSound:'Uključi zvuk', dismissChip:'Zatvori Chip',
+      muteSound:'Utišaj zvuk', unmuteSound:'Uključi zvuk', volumeLabel:'ZVUK', volumeAria:'Jačina zvuka', soundControls:'Kontrole zvuka', dismissChip:'Zatvori Chip',
       hideChip:'Sakrij Chip', showChip:'Prikaži Chip', pullLever:'Povuci ručicu za okretanje',
       anyTwoCherries:'Dve 🍒 isplaćuju ×1 · Dve 7 (bez WILD-a) isplaćuju ×5 · WILD menja sve osim SCATTER-a.',
       mathLine:'Dizajnirano po uzoru na matematiku pravih slot aparata: teoretski povrat ~94,5%, džekpot približno 1 na 1.638 okretanja.',
@@ -1398,7 +1443,7 @@
       'Zdravo! Ja sam Chip — biću ovde da navijam za tebe.', 'Chip je moje ime, žetoni su igra. Povuci ručicu kad si spreman!',
       'Dobro došao u The Gilded Reel! Ako želiš, mogu da dam savet.', 'Opet si tu? Lepo! Hajde da zavrtimo.', 'Drago mi je da te vidim! Pratiću šta se dešava.'
     ],
-    spinStart:['Idemo!','Okretanje počinje...','Držim palčeve!','Krećemo u krug!','Da vidimo šta sudbina sprema.','Valjci kreću!','Ovo bi moglo biti to.','Šaljemo!','Da proverimo.','I... zavrti!','Još jedan krug.','Neka sreća bude na tvojoj strani.'],
+    spinStart:['Idemo!','Zavrtanje počinje...','Držim palčeve!','Krećemo u krug!','Da vidimo šta sudbina sprema.','Valjci kreću!','Ovo bi moglo biti to.','Šaljemo!','Da proverimo.','I... zavrti!','Još jedan krug.','Neka sreća bude na tvojoj strani.'],
     winSmall:['Lepo! Mali dobitak je ipak dobitak.','Ka-čing! Žetoni stižu.','Evo ga — polako i sigurno.','To je još jedan okret.','Dobitak je dobitak.','Žetoni su u fioci.','Malo, ali lepo.','Nije loše!','Uredna mala isplata.','Svaki žeton pomaže.'],
     winBig:['Oho, sad pričamo!','Pogledaj kako se žetoni gomilaju!','E, ovo je prava isplata.','Sada već imamo ozbiljan dobitak!','Veliki pogodak!','Lepo punjenje kase.','Ovo je bio jak okret.','Odlično! To je ozbiljna isplata.'],
     jackpot:['DŽEKPOT?! Ovo nisam očekivao!','Vau! Kakva sreća!','To je veliki pogodak!','Ne mogu da verujem!','Tri sedmice?! Neverovatno!','Ovo je ogroman dobitak!','Džekpot! Kakav trenutak!'],
@@ -1438,13 +1483,24 @@
   // slot cabinet: spring/lever clacks, reel ticks, detents, bells and coins.
   let soundEnabled = true;
   let audioCtx = null;
+  let masterGain = null;
   let reelTickTimer = null;
+  let soundVolume = Number(localStorage.getItem('gildedReelVolume') || '75');
+  if(!Number.isFinite(soundVolume)) soundVolume = 75;
+  soundVolume = Math.max(0, Math.min(100, soundVolume));
 
   function ensureAudioCtx(){
     if(!audioCtx){
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if(!Ctx) return null;
       audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundVolume / 100;
+      masterGain.connect(audioCtx.destination);
+    } else if(!masterGain){
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundVolume / 100;
+      masterGain.connect(audioCtx.destination);
     }
     if(audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
@@ -1463,7 +1519,7 @@
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(gain, t0+Math.min(attack,duration*0.25));
     g.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
-    osc.connect(g); g.connect(ctx.destination);
+    osc.connect(g); g.connect(masterGain || ctx.destination);
     osc.start(t0); osc.stop(t0+duration+0.025);
   }
 
@@ -1483,7 +1539,7 @@
     const g = ctx.createGain();
     g.gain.setValueAtTime(gain, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
-    src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+    src.connect(filt); filt.connect(g); g.connect(masterGain || ctx.destination);
     src.start(t0);
   }
 
@@ -1544,7 +1600,7 @@
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, now);
     master.gain.exponentialRampToValueAtTime(0.075, now + 0.14);
-    master.connect(ctx.destination);
+    master.connect(masterGain || ctx.destination);
 
     const low = ctx.createOscillator();
     low.type = 'triangle';
@@ -1806,6 +1862,7 @@
   const winBanner = document.getElementById('winBanner');
   const soundToggle = document.getElementById('soundToggle');
   const soundIcon = document.getElementById('soundIcon');
+  const volumeSlider = document.getElementById('volumeSlider');
   const ICON_ON = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M16 8a5 5 0 010 8" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M18.5 5.5a9 9 0 010 13" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>`;
   const ICON_OFF = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="#F0D879" stroke-width="2" stroke-linecap="round"/>`;
   const reloadBtn = document.getElementById('reloadBtn');
@@ -2285,13 +2342,34 @@
     spin();
   });
 
+  function applySoundVolume(value, playPreview=false){
+    soundVolume = Math.max(0, Math.min(100, Number(value) || 0));
+    localStorage.setItem('gildedReelVolume', String(soundVolume));
+    if(volumeSlider) volumeSlider.value = String(soundVolume);
+    const ctx = ensureAudioCtx();
+    if(ctx && masterGain){
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setTargetAtTime(soundVolume / 100, ctx.currentTime, 0.025);
+    }
+    if(playPreview && soundEnabled && soundVolume > 0) sfxClick();
+  }
+
   soundToggle.addEventListener('click', ()=>{
     soundEnabled = !soundEnabled;
     soundIcon.innerHTML = soundEnabled ? ICON_ON : ICON_OFF;
     soundToggle.setAttribute('aria-label', t(soundEnabled ? 'muteSound' : 'unmuteSound'));
     soundToggle.setAttribute('title', t(soundEnabled ? 'muteSound' : 'unmuteSound'));
+    const ctx = ensureAudioCtx();
+    if(ctx && masterGain){
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setTargetAtTime(soundEnabled ? soundVolume / 100 : 0, ctx.currentTime, 0.02);
+    }
     if(soundEnabled){ ensureAudioCtx(); sfxClick(); }
   });
+
+  volumeSlider?.addEventListener('input', ()=> applySoundVolume(volumeSlider.value));
+  volumeSlider?.addEventListener('change', ()=> applySoundVolume(volumeSlider.value, true));
+  volumeSlider.value = String(soundVolume);
 
   renderCredits();
   renderBet();
