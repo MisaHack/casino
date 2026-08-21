@@ -29,6 +29,7 @@
     margin:0;
     min-height:100vh;
     min-width:0;
+    width:100%;
     background:
       radial-gradient(ellipse at 50% 0%, var(--walnut-mid) 0%, var(--walnut-shell) 55%, var(--walnut-dark) 100%);
     font-family:'Inter', sans-serif;
@@ -40,12 +41,15 @@
     flex-direction:column;
     padding:16px 16px 32px;
     overflow-x:hidden;
+    box-sizing:border-box;
   }
 
   .stage{
     width:100%;
     max-width:560px;
     min-width:0;
+    min-height:0;
+    margin-top:52px;
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -108,14 +112,15 @@
   .rivet.br{ bottom:10px; right:10px; }
 
   .top-utility-bar{
-    width:100%;
+    position:fixed;
+    top:14px; right:14px;
+    z-index:80;
     display:flex;
     align-items:center;
     justify-content:flex-end;
+    flex-wrap:wrap;
     gap:6px;
-    flex:none;
-    margin:0 0 10px;
-    padding:0;
+    max-width:calc(100vw - 28px);
   }
   .language-switcher{
     display:flex;
@@ -174,7 +179,8 @@
     box-shadow:0 2px 6px rgba(0,0,0,.28);
   }
   @media (max-width:520px){
-    .top-utility-bar{ gap:4px; margin-bottom:8px; }
+    .top-utility-bar{ top:10px; right:10px; gap:4px; }
+    .stage{ margin-top:46px; }
     .language-btn{ padding:5px 8px; }
     .sound-controls{ padding-right:5px; }
     .volume-slider{ width:54px; }
