@@ -1,0 +1,512 @@
+  1368→  // =========================================================
+  1369→  // Localization — English / Serbian.
+  1370→  // =========================================================
+  1371→  const LOCALES = {
+  1372→    en: {
+  1373→      pageTitle:'The Gilded Reel — Slot Machine Demo', title:'The Gilded Reel', tagline:'Miša Lihvarček · Casino',
+  1374→      chips:'CHIPS', bet:'BET', spin:'SPIN', collect:'Collect', gamble2:'Gamble ×2',
+  1375→      red:'RED', black:'BLACK', reloadChips:'Reload Chips',
+  1376→      muteSound:'Mute sound', unmuteSound:'Unmute sound', volumeLabel:'VOL', volumeAria:'Sound volume', soundControls:'Sound controls', dismissChip:'Dismiss Chip',
+  1377→      hideChip:'Hide Chip', showChip:'Bring Chip back', pullLever:'Pull lever to spin',
+  1378→      anyTwoCherries:'Any two 🍒 pays ×1 · Any two 7 (no wild) pays ×5 · WILD substitutes for everything but SCATTER.',
+  1379→      mathLine:'Designed to mirror real reel-slot math: ~94.5% theoretical return, jackpot odds ≈ 1 in 1,638 spins.',
+  1380→      demoLine:'This is a demo. No real currency is used, wagered, or won — chips are for entertainment and reset any time.',
+  1381→      freeSpins:'FREE SPINS', left:'LEFT', win:'WIN', bonus:'BONUS', megaBonus:'MEGA BONUS', retrigger:'RETRIGGER',
+  1382→      chipsWord:'CHIPS', jackpot:'JACKPOT', collectWord:'Collect',
+  1383→      collectPrompt:(n)=>`Collect ${n} chips, or gamble double or nothing?`,
+  1384→      collectBtn:(n)=>`Collect ${n}`,
+  1385→      gamblePrompt:(n)=>`Pick a colour — guess right to double ${n} to ${n*2}`,
+  1386→      doubledPrompt:(n)=>`Doubled! ${n} chips — collect, or push your luck again?`,
+  1387→      gambleGone:'No luck — those chips are gone.',
+  1388→      freeSpinsTotal:(n)=>`FREE SPINS TOTAL · +${n} CHIPS`,
+  1389→      retriggerBanner:(n)=>`★ RETRIGGER · +${n} SPINS ★`,
+  1390→      bonusBanner:(n)=>`★ BONUS · ${n} FREE SPINS ★`,
+  1391→      megaBonusBanner:(n,m)=>`★★ MEGA BONUS · ${n} FREE SPINS ×${m} ★★`,
+  1392→      jackpotBanner:(n)=>`★ JACKPOT · +${n} CHIPS ★`,
+  1393→      winBanner:(n)=>`+${n} CHIPS`,
+  1394→      freeBadge:(n,m)=>`FREE SPINS · ${n} LEFT${m>1 ? ` · ×${m} WIN` : ''}`,
+  1395→      pay:'×', scatter:'SCATTER', wild:'WILD'
+  1396→    },
+  1397→    sr: {
+  1398→      pageTitle:'The Gilded Reel — Slot Igra', title:'The Gilded Reel', tagline:'Miša Lihvarček · Kazino',
+  1399→      chips:'ŽETONI', bet:'ULOG', spin:'ZAVRTI', collect:'Uzmi', gamble2:'Duplo ili ništa ×2',
+  1400→      red:'CRVENO', black:'CRNO', reloadChips:'Dopuni žetone',
+  1401→      muteSound:'Utišaj zvuk', unmuteSound:'Uključi zvuk', volumeLabel:'ZVUK', volumeAria:'Jačina zvuka', soundControls:'Kontrole zvuka', dismissChip:'Zatvori Chip',
+  1402→      hideChip:'Sakrij Chip', showChip:'Prikaži Chip', pullLever:'Povuci ručicu za okretanje',
+  1403→      anyTwoCherries:'Dve 🍒 isplaćuju ×1 · Dve 7 (bez WILD-a) isplaćuju ×5 · WILD menja sve osim SCATTER-a.',
+  1404→      mathLine:'Dizajnirano po uzoru na matematiku pravih slot aparata: teoretski povrat ~94,5%, džekpot približno 1 na 1.638 okretanja.',
+  1405→      demoLine:'Ovo je demo. Ne koriste se, ulažu niti osvajaju pravi novac — žetoni služe samo za zabavu i mogu se resetovati u bilo kom trenutku.',
+  1406→      freeSpins:'BESPLATNA OKRETANJA', left:'PREOSTALO', win:'DOBITAK', bonus:'BONUS', megaBonus:'MEGA BONUS', retrigger:'DODATNA OKRETANJA',
+  1407→      chipsWord:'ŽETONA', jackpot:'DŽEKPOT', collectWord:'Uzmi',
+  1408→      collectPrompt:(n)=>`Uzmi ${n} žetona ili probaj duplo ili ništa?`,
+  1409→      collectBtn:(n)=>`Uzmi ${n}`,
+  1410→      gamblePrompt:(n)=>`Izaberi boju — pogodi i udvostruči ${n} na ${n*2}`,
+  1411→      doubledPrompt:(n)=>`Duplirano! ${n} žetona — uzmi ih ili pokušaj ponovo?`,
+  1412→      gambleGone:'Nema sreće — ti žetoni su izgubljeni.',
+  1413→      freeSpinsTotal:(n)=>`UKUPNO BESPLATNIH · +${n} ŽETONA`,
+  1414→      retriggerBanner:(n)=>`★ DODATNO OKRETANJE · +${n} OKRETANJA ★`,
+  1415→      bonusBanner:(n)=>`★ BONUS · ${n} BESPLATNIH OKRETANJA ★`,
+  1416→      megaBonusBanner:(n,m)=>`★★ MEGA BONUS · ${n} BESPLATNIH OKRETANJA ×${m} ★★`,
+  1417→      jackpotBanner:(n)=>`★ DŽEKPOT · +${n} ŽETONA ★`,
+  1418→      winBanner:(n)=>`+${n} ŽETONA`,
+  1419→      freeBadge:(n,m)=>`BESPLATNA OKRETANJA · ${n} PREOSTALO${m>1 ? ` · ×${m} DOBITAK` : ''}`,
+  1420→      pay:'×', scatter:'SCATTER', wild:'WILD'
+  1421→    }
+  1422→  };
+  1423→  let currentLocale = localStorage.getItem('gildedReelLocale') || 'en';
+  1424→  if(!LOCALES[currentLocale]) currentLocale='en';
+  1425→  function t(key, ...args){ const v=LOCALES[currentLocale][key]; return typeof v==='function' ? v(...args) : (v ?? LOCALES.en[key] ?? key); }
+  1426→  function updateLocalizedStatic(){
+  1427→    document.querySelectorAll('[data-i18n]').forEach(el=>{ const key=el.dataset.i18n; el.textContent=t(key); });
+  1428→    document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ const key=el.dataset.i18nAria; el.setAttribute('aria-label', t(key)); });
+  1429→    document.querySelectorAll('[data-i18n-title]').forEach(el=>{ const key=el.dataset.i18nTitle; el.setAttribute('title', t(key)); });
+  1430→    const fine=document.getElementById('finePrint');
+  1431→    if(fine) fine.innerHTML = `${t('anyTwoCherries')}<br>${t('mathLine')}<br>${t('demoLine')}`;
+  1432→    document.documentElement.lang = currentLocale === 'sr' ? 'sr' : 'en';
+  1433→    document.title = t('pageTitle');
+  1434→    document.getElementById('langEn')?.classList.toggle('active', currentLocale==='en');
+  1435→    document.getElementById('langSr')?.classList.toggle('active', currentLocale==='sr');
+  1436→    renderBet?.();
+  1437→    updateFreeSpinsBadge?.();
+  1438→    updateGambleText?.();
+  1439→    renderPaytable?.();
+  1440→  }
+  1441→  function setLocale(lang){
+  1442→    if(!LOCALES[lang]) return;
+  1443→    currentLocale=lang;
+  1444→    localStorage.setItem('gildedReelLocale', lang);
+  1445→    updateLocalizedStatic();
+  1446→  }
+  1447→  document.getElementById('langEn')?.addEventListener('click', ()=>setLocale('en'));
+  1448→  document.getElementById('langSr')?.addEventListener('click', ()=>setLocale('sr'));
+  1449→
+  1450→  const CHIP_SR = {
+  1451→    greet:[
+  1452→      'Zdravo! Ja sam Chip — biću ovde da navijam za tebe.', 'Chip je moje ime, žetoni su igra. Povuci ručicu kad si spreman!',
+  1453→      'Dobro došao u The Gilded Reel! Ako želiš, mogu da dam savet.', 'Opet si tu? Lepo! Hajde da zavrtimo.', 'Drago mi je da te vidim! Pratiću šta se dešava.'
+  1454→    ],
+  1455→    spinStart:['Idemo!','Zavrtanje počinje...','Držim palčeve!','Krećemo u krug!','Da vidimo šta sudbina sprema.','Valjci kreću!','Ovo bi moglo biti to.','Šaljemo!','Da proverimo.','I... zavrti!','Još jedan krug.','Neka sreća bude na tvojoj strani.'],
+  1456→    winSmall:['Lepo! Mali dobitak je ipak dobitak.','Ka-čing! Žetoni stižu.','Evo ga — polako i sigurno.','To je još jedan okret.','Dobitak je dobitak.','Žetoni su u fioci.','Malo, ali lepo.','Nije loše!','Uredna mala isplata.','Svaki žeton pomaže.'],
+  1457→    winBig:['Oho, sad pričamo!','Pogledaj kako se žetoni gomilaju!','E, ovo je prava isplata.','Sada već imamo ozbiljan dobitak!','Veliki pogodak!','Lepo punjenje kase.','Ovo je bio jak okret.','Odlično! To je ozbiljna isplata.'],
+  1458→    jackpot:['DŽEKPOT?! Ovo nisam očekivao!','Vau! Kakva sreća!','To je veliki pogodak!','Ne mogu da verujem!','Tri sedmice?! Neverovatno!','Ovo je ogroman dobitak!','Džekpot! Kakav trenutak!'],
+  1459→    superWild:['Tri WILD-a?! Ovo je neverovatno.','Valjci su te izabrali za favorita.','Naježih se!','Najređa kombinacija koju sam video.','Sad stvarno verujem u sreću.','Najveća nagrada na tabli!'],
+  1460→    bonus:['Oho, bonus runda!','Besplatna okretanja stižu!','Evo dobrih vesti!','SCATTER je pogodio!','Vreme je za bonus.','Besplatna okretanja su na kuću.','Ovo postaje zanimljivo!'],
+  1461→    megaBonus:['Dvanaest besplatnih okretanja?! Spremi se.','Ovo je najveći bonus danas.','I dvostruki množilac!','Tri SCATTER-a! Sjajno.','Ovo može brzo da postane veoma dobro.'],
+  1462→    retrigger:['Čekaj, još besplatnih okretanja?','Bonus se upravo pojačao.','Samo nastavlja!','Dodatna okretanja!','Bonus odbija da se završi.','Još jedan krug!'],
+  1463→    noWin:['Uh, nije ovog puta.','Valjci daju i uzimaju.','Ovaj krug je za kuću.','Nema sreće ovog puta.','Nema dobitka.','To se dešava.','Valjci su danas škrti.','Ništa ovog puta.','Ne može svaki okret biti dobitan.'],
+  1464→    nearMiss:['Dve {symbol}! Skoro!','Oho, par {symbol} — treći valjak nije sarađivao.','{symbol}... {symbol}... i ništa.','Dve {symbol}, a treći je pobegao!','Bilo je baš blizu.','Valjci su te malo zadirkivali.','Jedan simbol je falio.'],
+  1465→    lowChips:['Žetoni se polako tanje...','Baci pogled na stanje.','Pri kraju si sa žetonima.','Kasa izgleda prilično prazno.','Stanje pada.','Sada je stek već mali.'],
+  1466→    reload:['Nova gomila žetona!','Ponovo smo u igri!','Čist početak.','Dopuna završena!','Nova gomila, nova runda.','Ponovo krećemo.'],
+  1467→    betMax:['Oho, maksimalni ulog!','Idemo jako!','Maksimalni ulog — hrabro.','Veliki ulog, veliki okret.','Sad igramo ozbiljno.'],
+  1468→    betMin:['Igramo oprezno — sasvim razumno.','Polako i sigurno.','Minimalni ulog.','Konzervativna igra.','Mali ulozi, manji stres.'],
+  1469→    gambleOffered:['Oho, osećaš sreću? Duplo ili ništa je spremno.','Udostruči ili pokupi dobitak.','Karta čeka.','Želiš da rizikuješ?','Možeš udvostručiti dobitak.'],
+  1470→    gambleWin:['DA! Čelični živci!','Udvostručeno!','Pogodio si!','Tako se igra!','Bum! Duplo.','Karte su bile na tvojoj strani.'],
+  1471→    gambleLose:['Uh! Rizik se ovaj put nije isplatio.','Takva je igra.','Karta je imala druge planove.','Ovaj put nije prošlo.','Kuća je uzela rundu.'],
+  1472→    idle:['Kad god si spreman, ručica je tu.','I dalje sam ovde.','Valjci čekaju.','Nema žurbe — čekam.','Još uvek sam ovde.','Ručica ne ide sama.'],
+  1473→    poke:['Slobodno me klikni.','Tu sam da navijam.','Konjica je moj favorit.','Pratim svaki okret.','Volim dijamant.','Tri valjka su sasvim dovoljna.','Nisam siguran šta bih radio bez tebe.'],
+  1474→    streakWin:['{n} dobitaka zaredom! Goriš!','{n} uzastopnih dobitaka!','Niz od {n}!','{n} zaredom — valjci te vole.','{n} uzastopnih!'],
+  1475→    streakLose:['{n} bez dobitka...','{n} promašaja zaredom.','Već {n} suvih okretanja.','Niz od {n} bez dobitka.','{n} praznih okretanja.'],
+  1476→    netUp:['Trenutno si {amount} žetona u plusu!','{amount} žetona iznad početka.','U plusu si {amount}.','Imaš {amount} više nego na početku.'],
+  1477→    netDown:['Trenutno si {amount} žetona u minusu.','{amount} žetona ispod početka.','Minus {amount} žetona za sada.','Pao si {amount} ispod početnog stanja.'],
+  1478→    milestone:['Okret broj {n}!','Već {n} okretanja!','Stigli smo do {n}.','Zajedno smo na okretu {n}.','{n} povlačenja ručice!','Okret {n}!'],
+  1479→  };
+  1480→  function chipLineFor(category){
+  1481→    if(currentLocale==='sr' && CHIP_SR[category]){
+  1482→      const lines=CHIP_SR[category];
+  1483→      const idx=Math.floor(Math.random()*lines.length);
+  1484→      return lines[idx];
+  1485→    }
+  1486→    return null;
+  1487→  }
+  1488→
+  1489→  // =========================================================
+  1490→  // Sound engine — synthesized live via Web Audio.
+  1491→  // The sound palette is designed to feel like a classic mechanical
+  1492→  // slot cabinet: spring/lever clacks, reel ticks, detents, bells and coins.
+  1493→  let soundEnabled = true;
+  1494→  let audioCtx = null;
+  1495→  let masterGain = null;
+  1496→  let reelTickTimer = null;
+  1497→  let soundVolume = Number(localStorage.getItem('gildedReelVolume') || '75');
+  1498→  if(!Number.isFinite(soundVolume)) soundVolume = 75;
+  1499→  soundVolume = Math.max(0, Math.min(100, soundVolume));
+  1500→
+  1501→  function ensureAudioCtx(){
+  1502→    if(!audioCtx){
+  1503→      const Ctx = window.AudioContext || window.webkitAudioContext;
+  1504→      if(!Ctx) return null;
+  1505→      audioCtx = new Ctx();
+  1506→      masterGain = audioCtx.createGain();
+  1507→      masterGain.gain.value = soundVolume / 100;
+  1508→      masterGain.connect(audioCtx.destination);
+  1509→    } else if(!masterGain){
+  1510→      masterGain = audioCtx.createGain();
+  1511→      masterGain.gain.value = soundVolume / 100;
+  1512→      masterGain.connect(audioCtx.destination);
+  1513→    }
+  1514→    if(audioCtx.state === 'suspended') audioCtx.resume();
+  1515→    return audioCtx;
+  1516→  }
+  1517→
+  1518→  function tone({freq=440, freqEnd=null, type='sine', duration=0.15, gain=0.2, delay=0, attack=0.008}){
+  1519→    if(!soundEnabled) return;
+  1520→    const ctx = ensureAudioCtx();
+  1521→    if(!ctx) return;
+  1522→    const t0 = ctx.currentTime + delay;
+  1523→    const osc = ctx.createOscillator();
+  1524→    const g = ctx.createGain();
+  1525→    osc.type = type;
+  1526→    osc.frequency.setValueAtTime(Math.max(freq,1), t0);
+  1527→    if(freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd,1), t0+duration);
+  1528→    g.gain.setValueAtTime(0.0001, t0);
+  1529→    g.gain.exponentialRampToValueAtTime(gain, t0+Math.min(attack,duration*0.25));
+  1530→    g.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
+  1531→    osc.connect(g); g.connect(masterGain || ctx.destination);
+  1532→    osc.start(t0); osc.stop(t0+duration+0.025);
+  1533→  }
+  1534→
+  1535→  function noiseBurst({duration=0.09, gain=0.25, filterFreq=1000, filterQ=1.2, delay=0}){
+  1536→    if(!soundEnabled) return;
+  1537→    const ctx = ensureAudioCtx();
+  1538→    if(!ctx) return;
+  1539→    const t0 = ctx.currentTime + delay;
+  1540→    const n = Math.max(1, Math.floor(ctx.sampleRate*duration));
+  1541→    const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+  1542→    const d = buffer.getChannelData(0);
+  1543→    for(let i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1 - i/n);
+  1544→    const src = ctx.createBufferSource();
+  1545→    src.buffer = buffer;
+  1546→    const filt = ctx.createBiquadFilter();
+  1547→    filt.type = 'bandpass'; filt.frequency.value = filterFreq; filt.Q.value = filterQ;
+  1548→    const g = ctx.createGain();
+  1549→    g.gain.setValueAtTime(gain, t0);
+  1550→    g.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
+  1551→    src.connect(filt); filt.connect(g); g.connect(masterGain || ctx.destination);
+  1552→    src.start(t0);
+  1553→  }
+  1554→
+  1555→  // Low-level mechanical textures.
+  1556→  function sfxMechanicalTick(variation=0){
+  1557→    // Short, bright gear tooth with a tiny low mechanical body.
+  1558→    const pitch = 1700 + variation * 120;
+  1559→    noiseBurst({duration:0.018, gain:0.045, filterFreq:pitch, filterQ:6.5});
+  1560→    tone({freq:108 + variation*8, freqEnd:76 + variation*5, type:'square', duration:0.032, gain:0.028, attack:0.0015});
+  1561→  }
+  1562→
+  1563→  function sfxMetalClack(pitch=520){
+  1564→    noiseBurst({duration:0.055, gain:0.19, filterFreq:pitch*2.8, filterQ:3.5});
+  1565→    tone({freq:pitch, freqEnd:pitch*0.62, type:'triangle', duration:0.075, gain:0.12, attack:0.003});
+  1566→  }
+  1567→
+  1568→  function sfxClick(){
+  1569→    // Short illuminated push-button click.
+  1570→    noiseBurst({duration:0.025, gain:0.09, filterFreq:2600, filterQ:4});
+  1571→    tone({freq:880, freqEnd:520, type:'square', duration:0.045, gain:0.055, attack:0.002});
+  1572→  }
+  1573→
+  1574→  function sfxBetIncrease(){
+  1575→    // Feels like feeding a coin into the machine: rim strike, metal body,
+  1576→    // then a tiny tray resonance.
+  1577→    sfxCoinPing(0, 0.065);
+  1578→    noiseBurst({duration:0.045, gain:0.055, filterFreq:2200, filterQ:3.8, delay:0.045});
+  1579→    tone({freq:690, freqEnd:520, type:'triangle', duration:0.10, gain:0.045, delay:0.050, attack:0.003});
+  1580→    tone({freq:310, type:'sine', duration:0.11, gain:0.028, delay:0.090, attack:0.004});
+  1581→  }
+  1582→
+  1583→  function sfxBetDecrease(){
+  1584→    // Feels like removing a coin: a softer metallic contact followed by a
+  1585→    // short downward glide and a low tray clink.
+  1586→    noiseBurst({duration:0.035, gain:0.055, filterFreq:1850, filterQ:3.2});
+  1587→    tone({freq:920, freqEnd:470, type:'triangle', duration:0.12, gain:0.050, delay:0.018, attack:0.003});
+  1588→    tone({freq:470, freqEnd:250, type:'sine', duration:0.11, gain:0.035, delay:0.075, attack:0.003});
+  1589→    noiseBurst({duration:0.05, gain:0.045, filterFreq:720, filterQ:2.3, delay:0.115});
+  1590→  }
+  1591→
+  1592→  function sfxLeverPull(){
+  1593→    // Two-stage lever: spring tension followed by the hard stop.
+  1594→    noiseBurst({duration:0.075, gain:0.2, filterFreq:330, filterQ:1.2});
+  1595→    tone({freq:125, freqEnd:82, type:'sawtooth', duration:0.18, gain:0.14, delay:0.015});
+  1596→    sfxMetalClack(430);
+  1597→  }
+  1598→
+  1599→  // Continuous reel motor: clean low mechanical hum + very subtle gear texture.
+  1600→  // Avoids broadband noise, which can read as a floor-dragging sound.
+  1601→  let whirNodes = null;
+  1602→  function startWhir(){
+  1603→    if(!soundEnabled) return;
+  1604→    const ctx = ensureAudioCtx();
+  1605→    if(!ctx) return;
+  1606→    stopWhir();
+  1607→
+  1608→    const now = ctx.currentTime;
+  1609→    const master = ctx.createGain();
+  1610→    master.gain.setValueAtTime(0.0001, now);
+  1611→    master.gain.exponentialRampToValueAtTime(0.075, now + 0.14);
+  1612→    master.connect(masterGain || ctx.destination);
+  1613→
+  1614→    const low = ctx.createOscillator();
+  1615→    low.type = 'triangle';
+  1616→    low.frequency.setValueAtTime(76, now);
+  1617→    low.frequency.linearRampToValueAtTime(84, now + 0.22);
+  1618→    low.connect(master);
+  1619→
+  1620→    const harmonic = ctx.createOscillator();
+  1621→    harmonic.type = 'sine';
+  1622→    harmonic.frequency.setValueAtTime(152, now);
+  1623→    harmonic.connect(master);
+  1624→
+  1625→    const air = ctx.createBufferSource();
+  1626→    const n = Math.floor(ctx.sampleRate * 1.5);
+  1627→    const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+  1628→    const d = buffer.getChannelData(0);
+  1629→    for(let i=0;i<n;i++) d[i] = (Math.random()*2-1) * 0.28;
+  1630→    air.buffer = buffer;
+  1631→    air.loop = true;
+  1632→
+  1633→    const airFilter = ctx.createBiquadFilter();
+  1634→    airFilter.type = 'lowpass';
+  1635→    airFilter.frequency.value = 900;
+  1636→    airFilter.Q.value = 0.35;
+  1637→    const airGain = ctx.createGain();
+  1638→    airGain.gain.value = 0.014;
+  1639→    air.connect(airFilter);
+  1640→    airFilter.connect(airGain);
+  1641→    airGain.connect(master);
+  1642→
+  1643→    low.start(now);
+  1644→    harmonic.start(now);
+  1645→    air.start(now);
+  1646→
+  1647→    whirNodes = {master, low, harmonic, air};
+  1648→
+  1649→    let tick = 0;
+  1650→    reelTickTimer = setInterval(()=>{
+  1651→      if(!soundEnabled) return;
+  1652→      sfxMechanicalTick(tick++ % 3);
+  1653→    }, 104);
+  1654→  }
+  1655→
+  1656→  function stopWhir(){
+  1657→    if(reelTickTimer){ clearInterval(reelTickTimer); reelTickTimer = null; }
+  1658→    if(!whirNodes) return;
+  1659→    try{
+  1660→      const ctx = ensureAudioCtx();
+  1661→      const nodes = whirNodes;
+  1662→      if(ctx && nodes.master){
+  1663→        nodes.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.14);
+  1664→      }
+  1665→      setTimeout(()=>{
+  1666→        try{ nodes.low.stop(); }catch(e){}
+  1667→        try{ nodes.harmonic.stop(); }catch(e){}
+  1668→        try{ nodes.air.stop(); }catch(e){}
+  1669→      }, 190);
+  1670→    }catch(e){}
+  1671→    whirNodes = null;
+  1672→  }
+  1673→
+  1674→  function sfxReelStop(index){
+  1675→    // Each reel has a slightly different detent pitch, making the stops
+  1676→    // feel physically separate rather than like three identical beeps.
+  1677→    const pitch = [610, 540, 475][index] || 540;
+  1678→    sfxMetalClack(pitch);
+  1679→    tone({freq:pitch*0.48, type:'triangle', duration:0.085, gain:0.07, delay:0.025});
+  1680→    noiseBurst({duration:0.018, gain:0.05, filterFreq:1800, filterQ:5, delay:0.075});
+  1681→  }
+  1682→
+  1683→  function sfxWin(){
+  1684→    // Bright three-note bell/chime phrase, followed by a couple of coin pings.
+  1685→    const notes = [659.25, 783.99, 987.77];
+  1686→    notes.forEach((f,i)=>{
+  1687→      tone({freq:f, type:'triangle', duration:0.32, gain:0.13, delay:i*0.095, attack:0.004});
+  1688→      tone({freq:f*2, type:'sine', duration:0.16, gain:0.035, delay:i*0.095+0.015});
+  1689→    });
+  1690→    sfxCoinPing(0.31, 0.02);
+  1691→    sfxCoinPing(0.42, 0.02);
+  1692→  }
+  1693→
+  1694→  function sfxJackpot(){
+  1695→    // Distinctive classic jackpot fanfare: bells, rising harmony and a coin shower.
+  1696→    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+  1697→    notes.forEach((f,i)=>{
+  1698→      tone({freq:f, type:'triangle', duration:0.48, gain:0.12, delay:i*0.095, attack:0.004});
+  1699→      tone({freq:f*2, type:'sine', duration:0.22, gain:0.03, delay:i*0.095+0.018});
+  1700→    });
+  1701→    tone({freq:1046.5, freqEnd:1568, type:'sine', duration:0.72, gain:0.07, delay:0.34});
+  1702→    [0,0.10,0.20,0.32,0.45,0.60].forEach((d,i)=>sfxCoinPing(d, 0.055 + i*0.004));
+  1703→  }
+  1704→
+  1705→  function sfxBonusTrigger(){
+  1706→    // A restrained rising chime for the scatter/bonus event.
+  1707→    tone({freq:392, freqEnd:784, type:'triangle', duration:0.42, gain:0.11, attack:0.006});
+  1708→    tone({freq:523.25, freqEnd:1046.5, type:'sine', duration:0.48, gain:0.06, delay:0.055});
+  1709→    [659.25, 783.99, 987.77].forEach((f,i)=>tone({freq:f, type:'triangle', duration:0.22, gain:0.08, delay:0.30+i*0.075}));
+  1710→  }
+  1711→
+  1712→  function sfxRetrigger(){
+  1713→    tone({freq:494, freqEnd:988, type:'triangle', duration:0.28, gain:0.10, attack:0.004});
+  1714→    tone({freq:659.25, type:'sine', duration:0.25, gain:0.045, delay:0.08});
+  1715→  }
+  1716→
+  1717→  function sfxCardFlip(){
+  1718→    // Real-card style flip: a soft paper slap, a fast flutter as the card
+  1719→    // rotates through the air, then a crisp fingertip/table contact.
+  1720→    const ctx = ensureAudioCtx();
+  1721→    if(!soundEnabled || !ctx) return;
+  1722→
+  1723→    // Initial contact / thumb release.
+  1724→    noiseBurst({duration:0.035, gain:0.085, filterFreq:1050, filterQ:1.4, delay:0});
+  1725→    tone({freq:145, type:'triangle', duration:0.045, gain:0.035, delay:0.006, attack:0.002});
+  1726→
+  1727→    // Several tiny broadband paper flicks with a rising/falling spectral sweep.
+  1728→    noiseBurst({duration:0.042, gain:0.075, filterFreq:1800, filterQ:0.9, delay:0.035});
+  1729→    noiseBurst({duration:0.036, gain:0.065, filterFreq:2500, filterQ:0.85, delay:0.070});
+  1730→    noiseBurst({duration:0.032, gain:0.055, filterFreq:3300, filterQ:0.75, delay:0.100});
+  1731→    noiseBurst({duration:0.026, gain:0.045, filterFreq:4200, filterQ:0.7, delay:0.126});
+  1732→    noiseBurst({duration:0.022, gain:0.035, filterFreq:3000, filterQ:0.8, delay:0.148});
+  1733→
+  1734→    // Thin snap at the end of the flip.
+  1735→    tone({freq:2100, type:'sine', duration:0.028, gain:0.045, delay:0.162, attack:0.001});
+  1736→    noiseBurst({duration:0.028, gain:0.07, filterFreq:1700, filterQ:2.2, delay:0.166});
+  1737→
+  1738→    // Very short room-like tail, keeping it tactile instead of sounding electronic.
+  1739→    noiseBurst({duration:0.06, gain:0.022, filterFreq:900, filterQ:0.55, delay:0.205});
+  1740→  }
+  1741→
+  1742→  function sfxGambleWin(){
+  1743→    [659.25, 783.99, 987.77].forEach((f,i)=>tone({freq:f, type:'triangle', duration:0.24, gain:0.11, delay:i*0.085}));
+  1744→    sfxCoinPing(0.27, 0.035);
+  1745→  }
+  1746→
+  1747→  function sfxGambleLose(){
+  1748→    tone({freq:330, freqEnd:165, type:'triangle', duration:0.32, gain:0.10});
+  1749→    noiseBurst({duration:0.07, gain:0.06, filterFreq:500, filterQ:2.2, delay:0.15});
+  1750→  }
+  1751→
+  1752→  function sfxCoinPing(delay=0, gain=0.045){
+  1753→    tone({freq:1568, type:'sine', duration:0.085, gain, delay, attack:0.002});
+  1754→    tone({freq:2352, type:'sine', duration:0.055, gain:gain*0.48, delay:delay+0.012, attack:0.002});
+  1755→  }
+  1756→
+  1757→  function sfxCoinCollect(){
+  1758→    [0,0.08,0.16,0.25,0.35].forEach((d,i)=>sfxCoinPing(d, 0.055 - i*0.004));
+  1759→    tone({freq:392, type:'triangle', duration:0.18, gain:0.06, delay:0.38});
+  1760→  }
+  1761→
+  1762→  function itemHeight(){ return window.innerWidth <= 520 ? 78 : 110; }
+  1763→
+  1764→  function symbolSVG(id){
+  1765→    switch(id){
+  1766→      case 'cherry': return `
+  1767→        <svg viewBox="0 0 100 100"><path d="M52 12 C50 26 46 34 42 40" stroke="#4a7c59" stroke-width="5" fill="none" stroke-linecap="round"/>
+  1768→        <path d="M52 12 C55 24 60 32 66 38" stroke="#4a7c59" stroke-width="5" fill="none" stroke-linecap="round"/>
+  1769→        <ellipse cx="46" cy="15" rx="10" ry="6" fill="#3f6b4a" transform="rotate(-25 46 15)"/>
+  1770→        <circle cx="38" cy="64" r="19" fill="#8f2433"/><ellipse cx="32" cy="57" rx="6" ry="4" fill="#fff" opacity=".25"/>
+  1771→        <circle cx="68" cy="60" r="19" fill="#8f2433"/><ellipse cx="62" cy="53" rx="6" ry="4" fill="#fff" opacity=".25"/></svg>`;
+  1772→      case 'bell': return `
+  1773→        <svg viewBox="0 0 100 100"><circle cx="50" cy="12" r="5" fill="#C9A227"/>
+  1774→        <path d="M50 16 C30 16 27 36 27 46 L27 72 L18 80 L82 80 L73 72 L73 46 C73 36 70 16 50 16 Z" fill="#C9A227"/>
+  1775→        <path d="M40 22 C34 28 32 38 32 46" stroke="#F0D879" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  1776→        <rect x="28" y="80" width="44" height="8" rx="3" fill="#8A6C1C"/>
+  1777→        <circle cx="50" cy="92" r="5" fill="#8A6C1C"/></svg>`;
+  1778→      case 'bar': return `
+  1779→        <svg viewBox="0 0 100 100"><rect x="10" y="32" width="80" height="36" rx="6" fill="#100A06" stroke="#8A6C1C" stroke-width="3"/>
+  1780→        <text x="50" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="26" letter-spacing="2" fill="#F0D879">BAR</text></svg>`;
+  1781→      case 'diamond': return `
+  1782→        <svg viewBox="0 0 100 100"><polygon points="50,10 78,42 50,90 22,42" fill="#1f7a5c" stroke="#C9A227" stroke-width="2"/>
+  1783→        <polygon points="50,10 78,42 50,42" fill="#5fcf9e" opacity=".55"/>
+  1784→        <polygon points="22,42 50,42 50,90" fill="#0c4834" opacity=".4"/></svg>`;
+  1785→      case 'horseshoe': return `
+  1786→        <svg viewBox="0 0 100 100"><path d="M26 34 A24 24 0 1 1 74 34" stroke="#C9A227" stroke-width="14" fill="none" stroke-linecap="round"/>
+  1787→        <circle cx="26" cy="34" r="6" fill="#8A6C1C"/><circle cx="74" cy="34" r="6" fill="#8A6C1C"/>
+  1788→        <path d="M22 34 L22 74" stroke="#C9A227" stroke-width="10" stroke-linecap="round"/>
+  1789→        <path d="M78 34 L78 74" stroke="#C9A227" stroke-width="10" stroke-linecap="round"/></svg>`;
+  1790→      case 'seven': return `
+  1791→        <svg viewBox="0 0 100 100"><text x="50" y="76" text-anchor="middle" font-family="'Abril Fatface', serif" font-size="72" fill="#8f2433" stroke="#F0D879" stroke-width="1.5">7</text>
+  1792→        <path d="M18 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#C9A227"/>
+  1793→        <path d="M82 66 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#C9A227"/></svg>`;
+  1794→      case 'star': return `
+  1795→        <svg viewBox="0 0 100 100"><polygon points="50.0,16.0 58.8,41.9 86.1,42.3 64.3,58.6 72.3,84.7 50.0,69.0 27.7,84.7 35.7,58.6 13.9,42.3 41.2,41.9" fill="#F0D879" stroke="#8A6C1C" stroke-width="2.5" stroke-linejoin="round"/>
+  1796→        <polygon points="50.0,16.0 58.8,41.9 50,54 41.2,41.9" fill="#fff" opacity=".3"/></svg>`;
+  1797→      case 'bonus': {
+  1798→        let ticks = '';
+  1799→        for(let i=0;i<12;i++){
+  1800→          const ang = (i/12)*2*Math.PI;
+  1801→          const x1 = 50+29*Math.cos(ang), y1 = 50+29*Math.sin(ang);
+  1802→          const x2 = 50+35*Math.cos(ang), y2 = 50+35*Math.sin(ang);
+  1803→          ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8A6C1C" stroke-width="3" stroke-linecap="round"/>`;
+  1804→        }
+  1805→        return `<svg viewBox="0 0 100 100">${ticks}
+  1806→          <circle cx="50" cy="50" r="29" fill="#C9A227"/>
+  1807→          <circle cx="50" cy="50" r="29" fill="none" stroke="#8A6C1C" stroke-width="2"/>
+  1808→          <circle cx="50" cy="50" r="20" fill="#0E3B2E" stroke="#F0D879" stroke-width="1.5"/>
+  1809→          <polygon points="50,33 59,50 50,67 41,50" fill="#5fcf9e" opacity=".85"/></svg>`;
+  1810→      }
+  1811→    }
+  1812→  }
+  1813→
+  1814→  function weightedReelPick(reelIndex){
+  1815→    const table = REEL_WEIGHTS[reelIndex];
+  1816→    let r = Math.random() * REEL_TOTAL;
+  1817→    for(const sym of ALL_SYMBOLS){
+  1818→      const w = table[sym] || 0;
+  1819→      if(r < w) return sym;
+  1820→      r -= w;
+  1821→    }
+  1822→    return 'cherry';
+  1823→  }
+  1824→
+  1825→  function shuffledFiller(count){
+  1826→    const arr = [];
+  1827→    while(arr.length < count){
+  1828→      arr.push(ALL_SYMBOLS[Math.floor(Math.random()*ALL_SYMBOLS.length)]);
+  1829→    }
+  1830→    return arr;
+  1831→  }
+  1832→
+  1833→  // ---- Paytable ----
+  1834→  const paytableEl = document.getElementById('paytable');
+  1835→  function addPayChip(id, label){
+  1836→    const chip = document.createElement('div');
+  1837→    chip.className = 'pay-chip';
+  1838→    chip.innerHTML = symbolSVG(id) + `<span>${label}</span>`;
+  1839→    paytableEl.appendChild(chip);
+  1840→  }
+  1841→  function renderPaytable(){
+  1842→    paytableEl.innerHTML='';
+  1843→    Object.keys(PAY).forEach(id => addPayChip(id, `×${PAY[id]}`));
+  1844→    addPayChip('star', `${t('wild')} ×${SUPER_WILD_PAY}`);
+  1845→    addPayChip('bonus', t('scatter'));
+  1846→  }
+  1847→  renderPaytable();
+  1848→
+  1849→  // ---- Init reels at rest ----
+  1850→  const strips = [document.getElementById('strip1'), document.getElementById('strip2'), document.getElementById('strip3')];
+  1851→  const windows = [document.getElementById('window1'), document.getElementById('window2'), document.getElementById('window3')];
+  1852→
+  1853→  function setRestSymbol(stripEl, id){
+  1854→    stripEl.style.transition = 'none';
+  1855→    stripEl.style.transform = 'translateY(0)';
+  1856→    stripEl.innerHTML = '';
+  1857→    const div = document.createElement('div');
+  1858→    div.className = 'symbol-item';
+  1859→    div.innerHTML = symbolSVG(id);
+  1860→    stripEl.appendChild(div);
+  1861→  }
+  1862→  strips.forEach(s => setRestSymbol(s, ALL_SYMBOLS[Math.floor(Math.random()*ALL_SYMBOLS.length)]));
+  1863→
+  1864→  // ---- Credits / bet display ----
+  1865→  const creditsDisplay = document.getElementById('creditsDisplay');
+  1866→  const betValueEl = document.getElementById('betValue');
+  1867→  const betMinus = document.getElementById('betMinus');
+  1868→  const betPlus = document.getElementById('betPlus');
+  1869→  const spinBtn = document.getElementById('spinBtn');
+  1870→  const lever = document.getElementById('lever');
+  1871→  const winBanner = document.getElementById('winBanner');
+  1872→  const soundToggle = document.getElementById('soundToggle');
+  1873→  const soundIcon = document.getElementById('soundIcon');
+  1874→  const volumeSlider = document.getElementById('volumeSlider');
+  1875→  const ICON_ON = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M16 8a5 5 0 010 8" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M18.5 5.5a9 9 0 010 13" stroke="#F0D879" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>`;
+  1876→  const ICON_OFF = `<path d="M3 9v6h4l5 5V4L7 9H3z" fill="#F0D879"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="#F0D879" stroke-width="2" stroke-linecap="round"/>`;
+  1877→  const reloadBtn = document.getElementById('reloadBtn');
+
+[showing lines 1368-1877 of 2392; use offset=1878 with limit to continue reading]
